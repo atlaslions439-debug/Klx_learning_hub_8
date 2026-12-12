@@ -93,10 +93,7 @@
     <button type="button" class="agent-launcher" (click)="openAssistant()"
             [attr.aria-label]="'assistant.openAgent' | transloco"
             [attr.aria-expanded]="assistantOpen()" aria-haspopup="dialog" aria-controls="klx-agent-dialog">
-      <svg class="agent-launcher__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <rect x="4" y="7" width="16" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2" />
-        <path d="M12 3v4M8 12h.01M16 12h.01M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-      </svg>
+      <img class="agent-launcher__icon" src="agent-logo.svg" alt="" />
       <span>Klx_agent</span>
     </button>
 

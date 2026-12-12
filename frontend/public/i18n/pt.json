@@ -82,6 +82,9 @@
     "error.backend_unavailable": "O servidor da plataforma está indisponível. Inicie o servidor e a base de dados e tente novamente.",
     "assistant.conversationLimit": "Atingiu o limite de 50 conversas. Elimine uma conversa para criar outra.",
     "assistant.questionLimit": "Esta conversa atingiu 50 perguntas. Inicie uma nova conversa.",
+    "assistant.onlineNotConfigured": "A IA online não está configurada. Peça ao administrador para configurar a chave API Groq.",
+    "assistant.onlineRateLimited": "O limite da IA online foi atingido. Tente novamente mais tarde.",
+    "assistant.onlineUnavailable": "A IA online está indisponível. Tente novamente mais tarde.",
     "error.unexpected": "Ocorreu um erro.",
     "error.not_found": "Não encontrado.",
     "error.conflict": "Conflito — o item foi modificado. Atualize e tente novamente.",
@@ -292,7 +295,15 @@
     "agentDescription": "Ajuda adaptada ao seu perfil sobre formação, prazos e conformidade.",
     "openAgent": "Abrir o assistente Klx_agent", "closeAgent": "Fechar Klx_agent",
     "openCourseLink": "Abrir ligação do curso num novo separador: {{url}}",
-    "disclaimer": "As respostas baseiam-se nos dados atuais. As respostas geradas por IA são claramente identificadas e verificadas.",
+    "disclaimer": "As respostas do Learning Hub usam os dados autorizados atuais. As respostas da IA online não são verificadas e não acedem aos seus dados Learning Hub.",
+    "placeholder": "Faça uma pergunta ou dite uma mensagem…",
+    "mode": {
+      "label": "Modo do assistente", "workspace": "Learning Hub", "online": "IA online",
+      "notice": "A Groq recebe apenas a mensagem enviada. Não inclua dados pessoais, confidenciais ou da empresa. A conversa online não é guardada e não acede aos dados do Learning Hub nem a mensagens anteriores.",
+      "consent": "Compreendo que as minhas mensagens online serão enviadas à Groq.",
+      "welcome": "Faça uma pergunta geral. As respostas online não são verificadas com os dados do Learning Hub.",
+      "generated": "IA online · Não verificada"
+    },
     "conversation": "Conversa", "you": "Você",
     "history": {
       "label": "Conversas", "new": "Nova conversa", "delete": "Eliminar",

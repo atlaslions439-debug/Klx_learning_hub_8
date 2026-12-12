@@ -137,6 +137,100 @@ describe('assistantAnswerSegments', () => {
       fixture.destroy();
     });
 
+    it('keeps interim speech when the browser ends dictation on its own', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      const text = root.querySelector<HTMLTextAreaElement>('textarea');
+      if (!text) throw new Error('Expected message input');
+      text.value = 'Draft';
+      text.dispatchEvent(new Event('input'));
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      FakeRecognition.current.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: false, 0: { transcript: 'continued' } }],
+      }));
+      FakeRecognition.current.onend?.();
+      await fixture.whenStable();
+      expect(text.value).toBe('Draft continued');
+      expect(post).not.toHaveBeenCalled();
+      expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+      fixture.destroy();
+    });
+
+    it('uses the final speech result that arrives after stop without duplicating interim text', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      const recognition = FakeRecognition.current;
+      recognition.stop.mockImplementation(() => {});
+      recognition.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: false, 0: { transcript: 'hel' } }],
+      }));
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      recognition.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'hello' } }],
+      }));
+      recognition.onend?.();
+      await fixture.whenStable();
+      expect(root.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('hello');
+      fixture.destroy();
+    });
+
+    it('requires consent and keeps online messages and drafts separate from saved conversations', async () => {
+      post.mockImplementation((path: string) => Promise.resolve(path === '/assistant/general-chat'
+        ? { text: 'General answer', model: 'test-model' } : { id: 'conversation-1', createdAt: '2026-01-01' }));
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      const text = root.querySelector<HTMLTextAreaElement>('textarea');
+      if (!text) throw new Error('Expected message input');
+      text.value = 'Private workspace draft';
+      text.dispatchEvent(new Event('input'));
+      root.querySelectorAll<HTMLButtonElement>('.mode-switch button')[1].click();
+      await fixture.whenStable();
+      expect(text.value).toBe('');
+      text.value = 'Explain Java';
+      text.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+      const consent = root.querySelector<HTMLInputElement>('.online-notice input');
+      if (!consent) throw new Error('Expected online consent');
+      consent.checked = true;
+      consent.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      root.querySelector<HTMLFormElement>('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+      await fixture.whenStable();
+      expect(post).toHaveBeenCalledExactlyOnceWith('/assistant/general-chat', { question: 'Explain Java', acknowledged: true });
+      expect(root.textContent).toContain('General answer');
+      root.querySelectorAll<HTMLButtonElement>('.mode-switch button')[0].click();
+      await fixture.whenStable();
+      expect(text.value).toBe('Private workspace draft');
+      expect(root.textContent).not.toContain('General answer');
+      fixture.destroy();
+    });
+
+    it('shows online failures and preserves the message for retry', async () => {
+      post.mockRejectedValue(new Error('offline'));
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelectorAll<HTMLButtonElement>('.mode-switch button')[1].click();
+      await fixture.whenStable();
+      const consent = root.querySelector<HTMLInputElement>('.online-notice input');
+      const text = root.querySelector<HTMLTextAreaElement>('textarea');
+      if (!consent || !text) throw new Error('Expected online controls');
+      consent.checked = true;
+      consent.dispatchEvent(new Event('change'));
+      text.value = 'Explain Java';
+      text.dispatchEvent(new Event('input'));
+      root.querySelector<HTMLFormElement>('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+      await fixture.whenStable();
+      expect(root.querySelector('[role="alert"]')).not.toBeNull();
+      expect(text.value).toBe('Explain Java');
+      fixture.destroy();
+    });
+
     it('shows a typing fallback when speech recognition is unavailable', async () => {
       Reflect.deleteProperty(window, 'SpeechRecognition');
       Reflect.deleteProperty(window, 'webkitSpeechRecognition');

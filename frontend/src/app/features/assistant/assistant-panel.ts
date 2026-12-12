@@ -1,6 +1,6 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { DOCUMENT, JsonPipe } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
@@ -13,6 +13,7 @@ import { DayPipe } from '../../shared/format/format.pipes';
 interface Turn {
   question: string;
   answer?: AssistantAnswer;
+  onlineAnswer?: { text: string; model: string };
   answerSegments?: AnswerSegment[];
   error?: string;
 }
@@ -74,6 +75,27 @@ type SpeechWindow = Window & {
   imports: [ReactiveFormsModule, TranslocoPipe, DayPipe, JsonPipe],
   template: `
     <div class="panel">
+      <div class="agent-identity">
+        <img src="agent-logo.svg" alt="" width="48" height="48" />
+        <div><strong>Klx_agent</strong><span>{{ 'assistant.agentDescription' | transloco }}</span></div>
+      </div>
+      <div class="mode-switch" role="group" [attr.aria-label]="'assistant.mode.label' | transloco">
+        <button type="button" [class.selected]="mode() === 'workspace'" [attr.aria-pressed]="mode() === 'workspace'"
+                [disabled]="busy() || loadingHistory() || listening()" (click)="switchMode('workspace')">
+          {{ 'assistant.mode.workspace' | transloco }}
+        </button>
+        <button type="button" [class.selected]="mode() === 'online'" [attr.aria-pressed]="mode() === 'online'"
+                [disabled]="busy() || loadingHistory() || listening()" (click)="switchMode('online')">
+          {{ 'assistant.mode.online' | transloco }}
+        </button>
+      </div>
+      @if (mode() === 'online') {
+        <div class="online-notice">
+          <p>{{ 'assistant.mode.notice' | transloco }}</p>
+          <label><input type="checkbox" [checked]="onlineConsent()" (change)="setOnlineConsent($event)" />
+            {{ 'assistant.mode.consent' | transloco }}</label>
+        </div>
+      } @else {
       <div class="history">
         <div class="history__row">
           <div class="field history__select">
@@ -98,13 +120,14 @@ type SpeechWindow = Window & {
           <p role="alert" class="error">{{ historyError() }}</p>
         }
       </div>
+      }
 
       <ol class="turns" tabindex="0" [attr.aria-label]="'assistant.conversation' | transloco">
         @if (!turns().length && !loadingHistory()) {
           <li class="empty-state">
-            <span class="empty-state__icon" aria-hidden="true">✦</span>
+            <img class="empty-state__icon" src="agent-logo.svg" alt="" width="56" height="56" />
             <strong>{{ 'assistant.history.welcome' | transloco }}</strong>
-            <span>{{ 'assistant.history.welcomeHint' | transloco }}</span>
+            <span>{{ (mode() === 'online' ? 'assistant.mode.welcome' : 'assistant.history.welcomeHint') | transloco }}</span>
           </li>
         }
         @if (loadingHistory()) {
@@ -168,6 +191,17 @@ type SpeechWindow = Window & {
                   </details>
                 }
               </article>
+            } @else if (t.onlineAnswer; as a) {
+              <article class="answer answer--ai">
+                <header class="answer__head"><span class="tag tag--ai">{{ 'assistant.mode.generated' | transloco }}</span>
+                  <span class="muted small">{{ a.model }}</span></header>
+                <p class="answer__text">{{ a.text }}</p>
+                <button type="button" class="btn btn--small voice-play" [disabled]="!playbackSupported"
+                        [attr.aria-label]="(playing() === 'answer-' + $index ? 'assistant.voice.stopAnswer' : 'assistant.voice.playAnswer') | transloco: { number: $index + 1 }"
+                        (click)="togglePlayback('answer-' + $index, a.text)">
+                  {{ (playing() === 'answer-' + $index ? 'assistant.voice.stop' : 'assistant.voice.listen') | transloco }}
+                </button>
+              </article>
             } @else if (t.error) {
               <div class="alert alert--danger" role="alert"><p>{{ t.error }}</p></div>
               <button type="button" class="btn btn--small voice-play" [disabled]="!playbackSupported"
@@ -182,7 +216,7 @@ type SpeechWindow = Window & {
         }
       </ol>
 
-      @if (suggestions().length) {
+      @if (mode() === 'workspace' && suggestions().length) {
         <div class="suggestions" role="group" [attr.aria-label]="'assistant.suggestions' | transloco">
           @for (s of suggestions(); track s) {
             <button type="button" class="btn btn--small" (click)="ask(s)" [disabled]="busy() || loadingHistory() || listening()">{{ s }}</button>
@@ -194,6 +228,7 @@ type SpeechWindow = Window & {
         <div class="field">
           <label [for]="inputId">{{ 'assistant.question' | transloco }}</label>
           <textarea [id]="inputId" class="textarea" rows="2" maxlength="1000" [formControl]="question"
+                    [placeholder]="'assistant.placeholder' | transloco"
                     (keydown.enter)="onEnter($event)" [attr.aria-describedby]="hintId"></textarea>
           <span [id]="hintId" class="hint">{{ 'assistant.hint' | transloco }}</span>
         </div>
@@ -205,7 +240,7 @@ type SpeechWindow = Window & {
               {{ (listening() ? 'assistant.voice.stopDictation' : 'assistant.voice.startDictation') | transloco }}
             </button>
           </div>
-          <button type="submit" class="btn btn--primary" [disabled]="busy() || loadingHistory() || listening() || question.invalid" [attr.aria-busy]="busy()">{{ 'assistant.ask' | transloco }} <span aria-hidden="true">↑</span></button>
+          <button type="submit" class="btn btn--primary" [disabled]="busy() || loadingHistory() || listening() || question.invalid || (mode() === 'online' && !onlineConsent())" [attr.aria-busy]="busy()">{{ 'assistant.ask' | transloco }} <span aria-hidden="true">↑</span></button>
         </div>
         <p class="hint voice-privacy">{{ 'assistant.voice.privacy' | transloco }}</p>
         @if (!recognitionSupported) {
@@ -228,19 +263,31 @@ type SpeechWindow = Window & {
   `,
   styles: `
     .panel { display: grid; gap: var(--space-4); }
+    .agent-identity { display: flex; align-items: center; gap: var(--space-3); }
+    .agent-identity img { border-radius: 16px; box-shadow: var(--shadow-1); }
+    .agent-identity strong, .agent-identity span { display: block; }
+    .agent-identity strong { font-size: var(--fs-lg); }
+    .agent-identity span { color: var(--color-text-secondary); font-size: var(--fs-sm); }
+    .mode-switch { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-lg); background: var(--color-surface-subtle); }
+    .mode-switch button { flex: 1; padding: var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-text-secondary); font: inherit; cursor: pointer; }
+    .mode-switch button.selected { background: var(--color-surface); color: var(--color-primary); box-shadow: var(--shadow-1); font-weight: 600; }
+    .mode-switch button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .online-notice { padding: var(--space-3); border: 1px solid var(--color-border-control); border-radius: var(--radius-md); background: var(--color-primary-soft); font-size: var(--fs-sm); }
+    .online-notice p { margin: 0 0 var(--space-2); }
+    .online-notice label { display: flex; align-items: flex-start; gap: var(--space-2); }
     .history { display: grid; gap: var(--space-2); }
     .history__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
     .history__select { flex: 1 1 180px; min-width: 0; }
     .history__note, .voice-privacy { margin: 0; color: var(--color-text-secondary); font-size: var(--fs-xs); }
     .error { margin: 0; color: var(--color-danger); font-size: var(--fs-sm); }
-    .turns { min-height: 160px; max-height: min(38dvh, 360px); margin: 0; padding: 2px; overflow-y: auto; list-style: none; display: grid; align-content: start; gap: var(--space-4); }
+    .turns { min-height: 200px; max-height: min(42dvh, 420px); margin: 0; padding: var(--space-3); overflow-y: auto; list-style: none; display: grid; align-content: start; gap: var(--space-4); background: var(--color-surface-subtle); border-radius: var(--radius-lg); }
     .empty-state { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-6) var(--space-3); text-align: center; color: var(--color-text-secondary); }
     .empty-state strong { color: var(--color-text-primary); }
-    .empty-state__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--fs-lg); }
+    .empty-state__icon { border-radius: 18px; box-shadow: var(--shadow-2); }
     .q { margin: 0 0 var(--space-2); justify-self: end; max-width: 90%; padding: var(--space-3) var(--space-4); background: var(--color-primary-soft); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg); overflow-wrap: anywhere; }
     .turn { display: grid; }
     .voice-play { justify-self: start; margin-bottom: var(--space-2); }
-    .answer { padding: var(--space-4); border-left: 4px solid var(--color-border-control); background: var(--color-surface-subtle); border-radius: var(--radius-sm) var(--radius-lg) var(--radius-lg) var(--radius-lg); overflow-wrap: anywhere; }
+    .answer { padding: var(--space-4); border-left: 4px solid var(--color-border-control); background: var(--color-surface); box-shadow: var(--shadow-1); border-radius: var(--radius-sm) var(--radius-lg) var(--radius-lg) var(--radius-lg); overflow-wrap: anywhere; }
     .answer--ai { border-left-color: var(--color-ai); }
     .answer--refused { border-left-color: var(--color-neutral); }
     .answer__head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-bottom: var(--space-2); }
@@ -249,7 +296,7 @@ type SpeechWindow = Window & {
     .facts summary { cursor: pointer; font-size: var(--fs-sm); color: var(--color-primary); }
     .facts code { font-size: var(--fs-xs); white-space: pre-wrap; overflow-wrap: anywhere; }
     .suggestions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .ask { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--color-border-control); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-1); }
+    .ask { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--color-border-control); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-2); }
     .ask textarea { resize: vertical; }
     .ask p { margin: 0; }
     .composer-actions { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
@@ -267,7 +314,6 @@ export class AssistantPanel implements OnInit, OnDestroy {
   private readonly announcer = inject(LiveAnnouncer);
   private readonly speechWindow: SpeechWindow | null = inject(DOCUMENT).defaultView;
   private recognition: Recognition | null = null;
-  private stopRequested = false;
   private utterance: SpeechSynthesisUtterance | null = null;
   protected readonly recognitionSupported = !!(this.speechWindow?.SpeechRecognition ?? this.speechWindow?.webkitSpeechRecognition);
   protected readonly playbackSupported = !!(this.speechWindow?.speechSynthesis && this.speechWindow?.SpeechSynthesisUtterance);
@@ -280,7 +326,12 @@ export class AssistantPanel implements OnInit, OnDestroy {
   protected readonly inputId = `assistant-q-${++AssistantPanel.seq}`;
   protected readonly hintId = `${this.inputId}-hint`;
   protected readonly historyId = `${this.inputId}-history`;
-  protected readonly turns = signal<Turn[]>([]);
+  protected readonly mode = signal<'workspace' | 'online'>('workspace');
+  protected readonly onlineConsent = signal(false);
+  private readonly workspaceTurns = signal<Turn[]>([]);
+  private readonly onlineTurns = signal<Turn[]>([]);
+  protected readonly turns = computed(() => this.mode() === 'online' ? this.onlineTurns() : this.workspaceTurns());
+  private readonly drafts = { workspace: '', online: '' };
   protected readonly conversations = signal<Conversation[]>([]);
   protected readonly activeConversation = signal<string | null>(null);
   protected readonly loadingHistory = signal(false);
@@ -306,14 +357,12 @@ export class AssistantPanel implements OnInit, OnDestroy {
 
   protected toggleDictation(): void {
     if (this.listening()) {
-      this.stopRequested = true;
       this.recognition?.stop();
       return;
     }
     const Constructor = this.speechWindow?.SpeechRecognition ?? this.speechWindow?.webkitSpeechRecognition;
     if (!Constructor) return;
     this.voiceError.set(null);
-    this.stopRequested = false;
     this.interimTranscript.set('');
     const recognition = new Constructor();
     this.recognition = recognition;
@@ -338,10 +387,9 @@ export class AssistantPanel implements OnInit, OnDestroy {
     };
     recognition.onend = () => {
       if (this.recognition === recognition) {
-        if (this.stopRequested && this.interimTranscript()) {
+        if (this.interimTranscript()) {
           this.appendTranscript(this.interimTranscript());
         }
-        this.stopRequested = false;
         this.recognition = null;
         this.listening.set(false);
         this.interimTranscript.set('');
@@ -411,8 +459,21 @@ export class AssistantPanel implements OnInit, OnDestroy {
       recognition.abort();
     }
     this.listening.set(false);
-    this.stopRequested = false;
     this.interimTranscript.set('');
+  }
+
+  protected switchMode(mode: 'workspace' | 'online'): void {
+    const previous = this.mode();
+    if (mode === previous || this.busy() || this.loadingHistory() || this.listening()) return;
+    this.drafts[previous] = this.question.value;
+    this.question.setValue(this.drafts[mode]);
+    this.stopPlayback();
+    this.mode.set(mode);
+  }
+
+  protected setOnlineConsent(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLInputElement) this.onlineConsent.set(target.checked);
   }
 
   private appendTranscript(transcript: string): void {
@@ -425,7 +486,7 @@ export class AssistantPanel implements OnInit, OnDestroy {
   }
 
   protected submit(): void {
-    if (this.question.valid && !this.listening()) {
+    if (this.question.valid && !this.listening() && (this.mode() !== 'online' || this.onlineConsent())) {
       void this.ask(this.question.value.trim());
     }
   }
@@ -439,31 +500,39 @@ export class AssistantPanel implements OnInit, OnDestroy {
   }
 
   async ask(text: string): Promise<void> {
-    if (!text || this.busy() || this.loadingHistory() || this.listening()) {
+    if (!text || this.busy() || this.loadingHistory() || this.listening()
+        || (this.mode() === 'online' && !this.onlineConsent())) {
       return;
     }
     this.abortDictation();
     this.busy.set(true);
-    const index = this.turns().length;
-    this.turns.update((t) => [...t, { question: text }]);
+    const online = this.mode() === 'online';
+    const turns = online ? this.onlineTurns : this.workspaceTurns;
+    const index = turns().length;
+    turns.update((t) => [...t, { question: text }]);
     this.question.setValue('');
     try {
-      const id = this.activeConversation() ?? await this.createConversation();
-      const answer = await this.api.post<AssistantAnswer>(`/assistant/conversations/${id}/questions`, {
-        question: text,
-        language: this.i18n.language(),
-        pageContext: this.pageContext(),
-      });
-      this.turns.update((t) => t.map((turn, i) => (i === index
-        ? { ...turn, answer, answerSegments: assistantAnswerSegments(answer.text) }
-        : turn)));
-      if (answer.suggestions.length) {
-        this.suggestions.set(answer.suggestions);
+      if (online) {
+        const answer = await this.api.post<{ text: string; model: string }>('/assistant/general-chat', {
+          question: text, acknowledged: true,
+        });
+        turns.update((t) => t.map((turn, i) => i === index ? { ...turn, onlineAnswer: answer } : turn));
+      } else {
+        const id = this.activeConversation() ?? await this.createConversation();
+        const answer = await this.api.post<AssistantAnswer>(`/assistant/conversations/${id}/questions`, {
+          question: text,
+          language: this.i18n.language(),
+          pageContext: this.pageContext(),
+        });
+        turns.update((t) => t.map((turn, i) => (i === index
+          ? { ...turn, answer, answerSegments: assistantAnswerSegments(answer.text) }
+          : turn)));
+        if (answer.suggestions.length) this.suggestions.set(answer.suggestions);
       }
       void this.announcer.announce(this.transloco.translate('assistant.answerReady'), 'polite');
     } catch (e) {
       const error = errorMessage(this.transloco, e);
-      this.turns.update((t) => t.map((turn, i) => (i === index ? { ...turn, error } : turn)));
+      turns.update((t) => t.map((turn, i) => (i === index ? { ...turn, error } : turn)));
       if (!this.question.value) this.question.setValue(text);
     } finally {
       this.busy.set(false);
@@ -483,7 +552,7 @@ export class AssistantPanel implements OnInit, OnDestroy {
     this.historyError.set(null);
     try {
       const saved = await this.api.get<SavedTurn[]>(`/assistant/conversations/${id}`);
-      this.turns.set(saved.map((turn) => ({ ...turn, answerSegments: assistantAnswerSegments(turn.answer.text) })));
+      this.workspaceTurns.set(saved.map((turn) => ({ ...turn, answerSegments: assistantAnswerSegments(turn.answer.text) })));
       this.activeConversation.set(id);
     } catch (e) {
       this.historyError.set(errorMessage(this.transloco, e));
@@ -495,7 +564,7 @@ export class AssistantPanel implements OnInit, OnDestroy {
 
   protected newConversation(): void {
     this.stopPlayback();
-    this.turns.set([]);
+    this.workspaceTurns.set([]);
     this.activeConversation.set(null);
     this.historyError.set(null);
   }

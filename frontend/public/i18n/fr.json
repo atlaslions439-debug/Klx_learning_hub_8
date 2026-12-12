@@ -82,6 +82,9 @@
     "error.backend_unavailable": "Le serveur de la plateforme est indisponible. Démarrez le serveur et la base de données, puis réessayez.",
     "assistant.conversationLimit": "La limite de 50 conversations est atteinte. Supprimez une conversation pour en créer une autre.",
     "assistant.questionLimit": "Cette conversation a atteint 50 questions. Commencez une nouvelle conversation.",
+    "assistant.onlineNotConfigured": "L'IA en ligne n'est pas configurée. Demandez à votre administrateur de configurer la clé API Groq.",
+    "assistant.onlineRateLimited": "La limite de l'IA en ligne est atteinte. Réessayez plus tard.",
+    "assistant.onlineUnavailable": "L'IA en ligne est indisponible. Réessayez plus tard.",
     "error.unexpected": "Une erreur est survenue.",
     "error.not_found": "Introuvable.",
     "error.conflict": "Conflit — l'élément a été modifié. Actualisez et réessayez.",
@@ -292,7 +295,15 @@
     "agentDescription": "Une aide adaptée à votre rôle sur les formations, échéances et la conformité.",
     "openAgent": "Ouvrir l'assistant Klx_agent", "closeAgent": "Fermer Klx_agent",
     "openCourseLink": "Ouvrir le lien du cours dans un nouvel onglet : {{url}}",
-    "disclaimer": "Les réponses sont basées sur les données actuelles. Les réponses générées par l'IA sont clairement identifiées et vérifiées.",
+    "disclaimer": "Les réponses Learning Hub utilisent les données autorisées actuelles. Les réponses de l'IA en ligne ne sont pas vérifiées et n'accèdent pas à vos données Learning Hub.",
+    "placeholder": "Posez une question ou dictez un message…",
+    "mode": {
+      "label": "Mode de l'assistant", "workspace": "Learning Hub", "online": "IA en ligne",
+      "notice": "Groq reçoit uniquement le message envoyé. N'incluez aucune donnée personnelle, confidentielle ou d'entreprise. La discussion en ligne n'est pas enregistrée et n'accède ni aux données Learning Hub ni aux messages précédents.",
+      "consent": "Je comprends que mes messages en ligne seront envoyés à Groq.",
+      "welcome": "Posez une question générale. Les réponses en ligne ne sont pas vérifiées avec les données Learning Hub.",
+      "generated": "IA en ligne · Non vérifié"
+    },
     "conversation": "Conversation", "you": "Vous",
     "history": {
       "label": "Conversations", "new": "Nouvelle discussion", "delete": "Supprimer",

@@ -77,6 +77,7 @@ All secrets come from environment variables (see [`.env.example`](.env.example))
 | `KLX_DATA_DIR` | Backend | Folder that holds the official datasets |
 | `ANTHROPIC_API_KEY` | Backend (AI) | Optional; without it the deterministic template assistant is used |
 | `AI_PROVIDER` | Backend (AI) | `anthropic` (default), `ollama` (local), or `rules` (no AI call) |
+| `GROQ_API_KEY` | Backend (online AI) | Optional secret for the opt-in Groq general-chat mode; inject securely into the backend process |
 
 Profiles: default (dev), `demo` (jury demo, API explorer off), `test`.
 
@@ -99,9 +100,17 @@ Conversations are stored per signed-in employee and selected role. Only question
 reopening a conversation recalculates answers against current permissions and data, so answers can
 change. Users can delete conversations; they expire 90 days after creation and are purged hourly
 while the backend is running. Each role can keep up to 50 conversations of 50 questions each.
-The conversation interface does not send its questions or app data to an online model provider:
-it uses deterministic answers, optionally rephrased by local Ollama. It does not provide general chat
-or use previous turns as conversational context.
+The default Learning Hub mode does not send conversation questions or app data to an online model
+provider: it uses deterministic answers, optionally rephrased by local Ollama.
+
+The separate **Online AI** mode requires an explicit acknowledgement and a backend `GROQ_API_KEY`.
+Only the current message is sent to Groq's chat-completions API using `openai/gpt-oss-20b`; no
+Learning Hub records, role, page context, or previous messages are sent. Do not enter personal,
+confidential, or company information. Online messages and answers are not saved and the model
+has no conversational memory. They are unverified and cannot answer from Learning Hub data.
+Groq offers a free tier subject to account availability and rate limits; a key and network access
+are required. Configure the key through the deployment's secret manager, never in the browser or
+source code. Errors, unavailable configuration and rate limits are shown explicitly.
 
 For a pending course or certification request at the manager stage, the direct manager can see a
 learning-progress suggestion in Approvals or ask the assistant “Review request R123”. It averages

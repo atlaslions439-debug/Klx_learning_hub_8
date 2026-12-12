@@ -2,6 +2,7 @@ package pt.klx.learninghub.ai;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -31,12 +32,17 @@ public class AssistantController {
                            String pageContext) {
     }
 
+    public record GeneralQuestion(@NotBlank @Size(max = 1000) String question, @AssertTrue boolean acknowledged) {
+    }
+
     private final AssistantService assistant;
     private final AssistantConversationService conversations;
+    private final GroqChatService groq;
 
-    public AssistantController(AssistantService assistant, AssistantConversationService conversations) {
+    public AssistantController(AssistantService assistant, AssistantConversationService conversations, GroqChatService groq) {
         this.assistant = assistant;
         this.conversations = conversations;
+        this.groq = groq;
     }
 
     /** The role's supported questions in the requested language; no data is read. */
@@ -51,6 +57,12 @@ public class AssistantController {
     @PostMapping("/ask")
     public AssistantService.Answer ask(@Valid @RequestBody Question q) {
         return assistant.ask(CurrentUser.get(), q.question(), q.language(), q.pageContext());
+    }
+
+    /** Explicitly opted-in, stateless general chat. No Learning Hub facts or conversation history are included. */
+    @PostMapping("/general-chat")
+    public GroqChatService.Reply generalChat(@Valid @RequestBody GeneralQuestion q) {
+        return groq.chat(CurrentUser.get(), q.question());
     }
 
     @GetMapping("/conversations")

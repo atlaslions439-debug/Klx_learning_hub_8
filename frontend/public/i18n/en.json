@@ -82,6 +82,9 @@
     "error.backend_unavailable": "The learning hub backend is unavailable. Start the backend and database, then try again.",
     "assistant.conversationLimit": "You have reached the 50-conversation limit. Delete a conversation to start another.",
     "assistant.questionLimit": "This conversation has reached 50 questions. Start a new conversation.",
+    "assistant.onlineNotConfigured": "Online AI is not configured. Ask your administrator to configure the Groq API key.",
+    "assistant.onlineRateLimited": "The online AI rate limit was reached. Please try again later.",
+    "assistant.onlineUnavailable": "Online AI is unavailable. Please try again later.",
     "error.unexpected": "Something went wrong.",
     "error.not_found": "Not found.",
     "error.conflict": "Conflict — the item was modified. Refresh and try again.",
@@ -292,7 +295,15 @@
     "agentDescription": "Role-aware help for learning, deadlines and compliance.",
     "openAgent": "Open Klx_agent assistant", "closeAgent": "Close Klx_agent",
     "openCourseLink": "Open course link in a new tab: {{url}}",
-    "disclaimer": "Answers are based on current data. AI-generated answers are clearly labelled and verified against the facts.",
+    "disclaimer": "Learning Hub answers use current authorized data. General online AI answers are unverified and cannot access your Learning Hub data.",
+    "placeholder": "Ask a question or dictate a message…",
+    "mode": {
+      "label": "Assistant mode", "workspace": "Learning Hub", "online": "Online AI",
+      "notice": "Groq receives only the message you send. Do not include personal, confidential, or company information. Online chat is not saved and has no access to Learning Hub records or previous messages.",
+      "consent": "I understand my online messages will be sent to Groq.",
+      "welcome": "Ask a general question. Online answers are not verified against Learning Hub data.",
+      "generated": "Online AI · Unverified"
+    },
     "conversation": "Conversation", "you": "You",
     "history": {
       "label": "Conversations", "new": "New chat", "delete": "Delete",
