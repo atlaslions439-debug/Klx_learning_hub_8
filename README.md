@@ -95,6 +95,10 @@ The assistant supports optional browser voice dictation and message playback whe
 Dictation may send microphone audio to the browser's speech provider; users explicitly start it,
 review the editable transcript, stop dictation, and send the message themselves. Browser permission
 and a supported browser are required. Playback can be heard by people nearby.
+The VS Code integrated browser may deny microphone access or lack a working speech service even
+when it exposes the browser API. Open the app in Chrome or Edge, allow microphone access for the
+site, and select the spoken language in the app. A no-speech or permission error is shown instead
+of sending an empty message.
 
 Conversations are stored per signed-in employee and selected role. Only questions are persisted;
 reopening a conversation recalculates answers against current permissions and data, so answers can
@@ -110,7 +114,9 @@ confidential, or company information. Online messages and answers are not saved 
 has no conversational memory. They are unverified and cannot answer from Learning Hub data.
 Groq offers a free tier subject to account availability and rate limits; a key and network access
 are required. Configure the key through the deployment's secret manager, never in the browser or
-source code. Errors, unavailable configuration and rate limits are shown explicitly.
+source code. Restart the backend after configuring the key. Errors, unavailable configuration,
+rejected credentials and rate limits are shown explicitly; verify the backend is running the current
+code when the Online AI endpoint is unavailable.
 
 For a pending course or certification request at the manager stage, the direct manager can see a
 learning-progress suggestion in Approvals or ask the assistant “Review request R123”. It averages

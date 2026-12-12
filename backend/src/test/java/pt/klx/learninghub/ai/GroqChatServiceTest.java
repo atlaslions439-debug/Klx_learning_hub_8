@@ -86,6 +86,18 @@ class GroqChatServiceTest {
     }
 
     @Test
+    void reports_rejected_groq_credentials_without_exposing_them() throws Exception {
+        when(http.send(any(HttpRequest.class), org.mockito.ArgumentMatchers.<HttpResponse.BodyHandler<InputStream>>any()))
+            .thenReturn(response);
+        when(response.statusCode()).thenReturn(401);
+        when(response.body()).thenReturn(stream(""));
+        ApiException error = assertThrows(ApiException.class,
+            () -> new GroqChatService("test-key", http, json).chat(user, "Hello"));
+        assertEquals("assistant.onlineCredentials", error.code());
+        assertFalse(error.getMessage().contains("test-key"));
+    }
+
+    @Test
     void reports_empty_and_oversized_responses() throws Exception {
         when(http.send(any(HttpRequest.class), org.mockito.ArgumentMatchers.<HttpResponse.BodyHandler<InputStream>>any()))
             .thenReturn(response);

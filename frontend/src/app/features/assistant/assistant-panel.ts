@@ -4,7 +4,7 @@ import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
-import { ApiService } from '../../core/api/api.service';
+import { ApiService, problemOf } from '../../core/api/api.service';
 import { AssistantAnswer, AssistantPageContext } from '../../core/api/models';
 import { LANGUAGE_LOCALES, LanguageService } from '../../core/i18n/language.service';
 import { errorMessage } from '../../core/notify/toast.service';
@@ -314,6 +314,8 @@ export class AssistantPanel implements OnInit, OnDestroy {
   private readonly announcer = inject(LiveAnnouncer);
   private readonly speechWindow: SpeechWindow | null = inject(DOCUMENT).defaultView;
   private recognition: Recognition | null = null;
+  private lastRecognition: Recognition | null = null;
+  private provisionalTranscript: { before: string; after: string } | null = null;
   private utterance: SpeechSynthesisUtterance | null = null;
   protected readonly recognitionSupported = !!(this.speechWindow?.SpeechRecognition ?? this.speechWindow?.webkitSpeechRecognition);
   protected readonly playbackSupported = !!(this.speechWindow?.speechSynthesis && this.speechWindow?.SpeechSynthesisUtterance);
@@ -357,6 +359,13 @@ export class AssistantPanel implements OnInit, OnDestroy {
 
   protected toggleDictation(): void {
     if (this.listening()) {
+      const interim = this.interimTranscript();
+      if (interim.trim()) {
+        const before = this.question.value;
+        this.appendTranscript(interim);
+        this.provisionalTranscript = { before, after: this.question.value };
+        this.interimTranscript.set('');
+      }
       this.recognition?.stop();
       return;
     }
@@ -366,15 +375,20 @@ export class AssistantPanel implements OnInit, OnDestroy {
     this.interimTranscript.set('');
     const recognition = new Constructor();
     this.recognition = recognition;
+    this.lastRecognition = recognition;
+    this.provisionalTranscript = null;
+    let recognized = false;
     recognition.lang = LANGUAGE_LOCALES[this.i18n.language()];
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.onresult = (event) => {
+      if (this.recognition !== recognition) return;
       let interim = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i];
+        if (result[0].transcript.trim()) recognized = true;
         if (result.isFinal) {
-          this.appendTranscript(result[0].transcript);
+          this.commitTranscript(result[0].transcript);
         } else {
           interim += result[0].transcript;
         }
@@ -382,14 +396,19 @@ export class AssistantPanel implements OnInit, OnDestroy {
       this.interimTranscript.set(interim);
     };
     recognition.onerror = (event) => {
-      this.voiceError.set(event.error === 'not-allowed' || event.error === 'service-not-allowed'
-        ? 'assistant.voice.permissionDenied' : 'assistant.voice.recognitionError');
+      const key = event.error === 'not-allowed' || event.error === 'service-not-allowed' ? 'permissionDenied'
+        : event.error === 'no-speech' ? 'noSpeech'
+        : event.error === 'audio-capture' ? 'noMicrophone'
+        : event.error === 'network' ? 'networkError' : 'recognitionError';
+      this.voiceError.set(`assistant.voice.${key}`);
     };
     recognition.onend = () => {
       if (this.recognition === recognition) {
         if (this.interimTranscript()) {
-          this.appendTranscript(this.interimTranscript());
+          this.commitTranscript(this.interimTranscript());
         }
+        if (!recognized && !this.voiceError()) this.voiceError.set('assistant.voice.noSpeech');
+        this.provisionalTranscript = null;
         this.recognition = null;
         this.listening.set(false);
         this.interimTranscript.set('');
@@ -398,6 +417,16 @@ export class AssistantPanel implements OnInit, OnDestroy {
     try {
       this.listening.set(true);
       recognition.start();
+      const permissions = this.speechWindow?.navigator.permissions;
+      if (permissions) {
+        void permissions.query({ name: 'microphone' }).then((status) => {
+          if (status.state === 'denied' && this.lastRecognition === recognition) {
+            this.voiceError.set('assistant.voice.permissionDenied');
+          }
+        }, () => {
+          // Recognition reports permission and service errors if the permission query is unsupported.
+        });
+      }
     } catch {
       this.recognition = null;
       this.listening.set(false);
@@ -452,6 +481,8 @@ export class AssistantPanel implements OnInit, OnDestroy {
   private abortDictation(): void {
     const recognition = this.recognition;
     this.recognition = null;
+    this.lastRecognition = null;
+    this.provisionalTranscript = null;
     if (recognition) {
       recognition.onresult = null;
       recognition.onerror = null;
@@ -474,6 +505,21 @@ export class AssistantPanel implements OnInit, OnDestroy {
   protected setOnlineConsent(event: Event): void {
     const target = event.target;
     if (target instanceof HTMLInputElement) this.onlineConsent.set(target.checked);
+  }
+
+  private commitTranscript(transcript: string): void {
+    const provisional = this.provisionalTranscript;
+    this.provisionalTranscript = null;
+    if (!provisional) {
+      this.appendTranscript(transcript);
+      return;
+    }
+    const current = this.question.value;
+    if (current.startsWith(provisional.after)) {
+      this.question.setValue(provisional.before);
+      this.appendTranscript(transcript);
+      this.question.setValue((this.question.value + current.slice(provisional.after.length)).slice(0, 1000));
+    }
   }
 
   private appendTranscript(transcript: string): void {
@@ -531,7 +577,12 @@ export class AssistantPanel implements OnInit, OnDestroy {
       }
       void this.announcer.announce(this.transloco.translate('assistant.answerReady'), 'polite');
     } catch (e) {
-      const error = errorMessage(this.transloco, e);
+      const problem = problemOf(e);
+      const error = online && (problem.status === 404 || problem.status === 405)
+        ? this.transloco.translate('errors.assistant.onlineEndpointUnavailable')
+        : online && problem.status === 500
+          ? this.transloco.translate('errors.assistant.onlineBackendError')
+          : errorMessage(this.transloco, e);
       turns.update((t) => t.map((turn, i) => (i === index ? { ...turn, error } : turn)));
       if (!this.question.value) this.question.setValue(text);
     } finally {

@@ -1,4 +1,5 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { HttpErrorResponse } from '@angular/common/http';
 import { JsonPipe } from '@angular/common';
 import { Pipe, PipeTransform, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -168,6 +169,8 @@ describe('assistantAnswerSegments', () => {
         resultIndex: 0, results: [{ isFinal: false, 0: { transcript: 'hel' } }],
       }));
       root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      await fixture.whenStable();
+      expect(root.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('hel');
       recognition.onresult?.(Object.assign(new Event('result'), {
         resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'hello' } }],
       }));
@@ -175,6 +178,82 @@ describe('assistantAnswerSegments', () => {
       await fixture.whenStable();
       expect(root.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('hello');
       fixture.destroy();
+    });
+
+    it('replaces stopped interim speech if a newer interim result arrives before the session ends', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      const recognition = FakeRecognition.current;
+      recognition.stop.mockImplementation(() => {});
+      recognition.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: false, 0: { transcript: 'hel' } }],
+      }));
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      recognition.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: false, 0: { transcript: 'hello' } }],
+      }));
+      recognition.onend?.();
+      await fixture.whenStable();
+      expect(root.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('hello');
+      fixture.destroy();
+    });
+
+    it('does not overwrite edits made to stopped speech before a final result arrives', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      const recognition = FakeRecognition.current;
+      recognition.stop.mockImplementation(() => {});
+      recognition.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: false, 0: { transcript: 'hel' } }],
+      }));
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      await fixture.whenStable();
+      const text = root.querySelector<HTMLTextAreaElement>('textarea');
+      if (!text) throw new Error('Expected message input');
+      text.value = 'My correction';
+      text.dispatchEvent(new Event('input'));
+      recognition.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'hello' } }],
+      }));
+      recognition.onend?.();
+      await fixture.whenStable();
+      expect(text.value).toBe('My correction');
+      fixture.destroy();
+    });
+
+    it('reports when the browser ends without recognizing any speech', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      FakeRecognition.current.onend?.();
+      await fixture.whenStable();
+      expect(root.textContent).toContain('assistant.voice.noSpeech');
+      expect(post).not.toHaveBeenCalled();
+      fixture.destroy();
+    });
+
+    it('shows denied microphone permissions even if recognition does not emit an error', async () => {
+      const original = Object.getOwnPropertyDescriptor(navigator, 'permissions');
+      Object.defineProperty(navigator, 'permissions', {
+        configurable: true, value: { query: vi.fn().mockResolvedValue({ state: 'denied' }) },
+      });
+      try {
+        const fixture = TestBed.createComponent(AssistantPanel);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+        await fixture.whenStable();
+        expect(root.textContent).toContain('assistant.voice.permissionDenied');
+        fixture.destroy();
+      } finally {
+        if (original) Object.defineProperty(navigator, 'permissions', original);
+        else Reflect.deleteProperty(navigator, 'permissions');
+      }
     });
 
     it('requires consent and keeps online messages and drafts separate from saved conversations', async () => {
@@ -228,6 +307,26 @@ describe('assistantAnswerSegments', () => {
       await fixture.whenStable();
       expect(root.querySelector('[role="alert"]')).not.toBeNull();
       expect(text.value).toBe('Explain Java');
+      fixture.destroy();
+    });
+
+    it.each([
+      [404, 'errors.assistant.onlineEndpointUnavailable'],
+      [500, 'errors.assistant.onlineBackendError'],
+    ])('shows a useful online error for HTTP %s', async (status, key) => {
+      post.mockRejectedValue(new HttpErrorResponse({ status }));
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelectorAll<HTMLButtonElement>('.mode-switch button')[1].click();
+      await fixture.whenStable();
+      const consent = root.querySelector<HTMLInputElement>('.online-notice input');
+      if (!consent) throw new Error('Expected online consent');
+      consent.checked = true;
+      consent.dispatchEvent(new Event('change'));
+      await fixture.componentInstance.ask('Hello');
+      await fixture.whenStable();
+      expect(root.textContent).toContain(key);
       fixture.destroy();
     });
 

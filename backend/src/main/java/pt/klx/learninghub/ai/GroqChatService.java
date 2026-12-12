@@ -71,6 +71,10 @@ public class GroqChatService {
                 if (response.statusCode() == 429) {
                     throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "assistant.onlineRateLimited", "Online AI rate limit reached");
                 }
+                if (response.statusCode() == 401 || response.statusCode() == 403) {
+                    LOG.warn("Online AI rejected the configured credentials");
+                    throw new ApiException(HttpStatus.BAD_GATEWAY, "assistant.onlineCredentials", "Online AI credentials rejected");
+                }
                 if (response.statusCode() != 200) {
                     LOG.warn("Online AI returned HTTP {}", response.statusCode());
                     throw unavailable();
