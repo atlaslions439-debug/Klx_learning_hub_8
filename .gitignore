@@ -1,0 +1,48 @@
+# ---- Secrets: never commit ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+# Team credentials document (kept outside the repo; listed here as a safety net)
+*Quick access*
+*Quick_access*
+
+# ---- Datasets (pseudonymized personal data) ----
+# Not committed until the Regulation confirms they may be published.
+# Place the official package under documentation/source/ (see README).
+documentation/source/
+data/
+
+# ---- Generated outputs ----
+outputs/*
+!outputs/baseline/
+!outputs/.gitkeep
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json
+
+# ---- Java / Maven ----
+backend/target/
+*.class
+*.log
+hs_err_pid*
+
+# ---- Node / Angular ----
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+
+# ---- IDE / OS ----
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db

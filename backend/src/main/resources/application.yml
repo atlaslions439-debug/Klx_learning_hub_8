@@ -1,0 +1,90 @@
+# KLX Learning Hub - backend configuration.
+# Secrets come from environment variables only (see ../.env.example). No defaults for secrets.
+spring:
+  application:
+    name: klx-learning-hub
+  config:
+    # Lets `./mvnw spring-boot:run` from backend/ pick up the repository's .env file.
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:klx_hub}?currentSchema=hub
+    # Runtime role: DML only (least privilege, SECURITY_ANALYSIS.md §5.D).
+    username: ${DB_APP_USER:hub_app}
+    password: ${DB_APP_PASSWORD}
+  flyway:
+    # Migrations run as the schema owner; the application role cannot run DDL.
+    user: ${DB_OWNER_USER:hub_owner}
+    password: ${DB_OWNER_PASSWORD}
+    schemas: hub
+    default-schema: hub
+    create-schemas: true
+    locations: classpath:db/migration
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: hub
+        jdbc:
+          time_zone: UTC
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true   # anti mass-assignment (SECURITY_ANALYSIS.md §5.C)
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+klx:
+  security:
+    jwt-secret: ${JWT_SECRET}
+    token-ttl: 15m
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  data-dir: ${KLX_DATA_DIR:../documentation/source/Participants}
+  ai:
+    # Optional. Empty = honest rule-based answers only (no external call).
+    anthropic-api-key: ${ANTHROPIC_API_KEY:}
+
+logging:
+  level:
+    root: INFO
+    pt.klx.learninghub: INFO
+
+---
+spring:
+  config:
+    activate:
+      on-profile: demo
+# Jury/demo profile: no interactive API explorer exposed.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

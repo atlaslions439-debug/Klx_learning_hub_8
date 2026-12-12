@@ -1,0 +1,100 @@
+<a class="skip-link" href="#main-content" (click)="skipToMain($event, main)">
+  {{ 'shell.skipToContent' | transloco }}
+</a>
+
+<div class="shell" [class.shell--signed-out]="!auth.isAuthenticated()">
+  <header class="app-bar">
+    <span class="product-name">{{ 'app.name' | transloco }}</span>
+
+    <div class="app-bar__controls">
+      @if (auth.isAuthenticated()) {
+        <a class="bell" routerLink="/notifications" [attr.aria-label]="'notifications.bellLabel' | transloco: { count: unread() }">
+          <klx-icon name="bell" />
+          @if (unread() > 0) {
+            <span class="bell__count tabular" aria-hidden="true">{{ unread() }}</span>
+          }
+        </a>
+      }
+
+      <div class="control">
+        <label for="language-select">{{ 'shell.language.label' | transloco }}</label>
+        <select id="language-select" (change)="onLanguage($any($event.target).value)">
+          @for (lang of languages; track lang) {
+            <option [value]="lang" [attr.lang]="lang" [selected]="lang === i18n.language()">{{ languageNames[lang] }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="control">
+        <label for="theme-select">{{ 'shell.theme.label' | transloco }}</label>
+        <select id="theme-select" (change)="onTheme($any($event.target).value)">
+          @for (mode of themeModes; track mode) {
+            <option [value]="mode" [selected]="mode === theme.mode()">{{ 'shell.theme.' + mode | transloco }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sidebar" [attr.aria-label]="'shell.nav.label' | transloco">
+    <div class="brand">
+      <img class="brand__logo" src="brand/klx-logo-2026.png" alt="KLX Credit Agricole Group" width="224" height="98" />
+      <span class="brand__product">Learning Hub</span>
+    </div>
+
+    @if (auth.isAuthenticated()) {
+      <ul class="nav-list">
+        @for (item of nav(); track item.path) {
+          <li>
+            <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+              <klx-icon [name]="item.icon" />
+              <span>{{ item.labelKey | transloco }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+
+      <div class="user">
+        <p class="user__name">{{ auth.me()?.name }}</p>
+        <p class="user__role">{{ 'roles.' + auth.role() | transloco }}</p>
+        <button type="button" class="user__logout" (click)="auth.logout()">
+          <klx-icon name="logout" />
+          {{ 'shell.signOut' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <p class="sidebar__note">{{ 'shell.nav.signInHint' | transloco }}</p>
+    }
+  </nav>
+
+  <main id="main-content" class="content" tabindex="-1" #main>
+    @if (auth.isAuthenticated()) {
+      <div class="context-bar" role="group" [attr.aria-label]="'context.label' | transloco">
+        <span>{{ 'context.referenceDate' | transloco }}: <strong>{{ auth.me()?.referenceDate | day }}</strong></span>
+        <span>{{ 'context.scope.label' | transloco }}: <strong>{{ scopeKey() | transloco }}</strong></span>
+        <span>{{ 'context.role' | transloco }}: <strong>{{ 'roles.' + auth.role() | transloco }}</strong></span>
+      </div>
+
+      @if (expiringSoon()) {
+        <div class="alert alert--warning session-alert" role="alert">
+          <p>{{ 'session.expiring' | transloco: { minutes: minutesLeft() } }}</p>
+          <button type="button" class="btn btn--small btn--primary" (click)="extend()">{{ 'session.extend' | transloco }}</button>
+        </div>
+      }
+    }
+    <router-outlet />
+  </main>
+
+  <footer class="app-footer">
+    <span>{{ 'shell.footer' | transloco }}</span>
+  </footer>
+</div>
+
+<div class="toasts" aria-live="polite">
+  @for (t of toasts.toasts(); track t.id) {
+    <div class="toast" [class]="'toast toast--' + t.kind" [attr.role]="t.kind === 'error' ? 'alert' : 'status'">
+      <p>{{ t.text }}</p>
+      <button type="button" class="btn btn--tertiary btn--small" (click)="toasts.dismiss(t.id)">{{ 'common.dismiss' | transloco }}</button>
+    </div>
+  }
+</div>

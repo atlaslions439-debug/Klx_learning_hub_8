@@ -1,0 +1,6 @@
+// Global styles: self-hosted font (no CDN, CSP-friendly), design tokens, base elements.
+@use '@fontsource-variable/inter';
+@use '@angular/cdk/overlay-prebuilt.css';
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/components';

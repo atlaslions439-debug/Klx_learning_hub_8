@@ -1,0 +1,26 @@
+{
+  "app": {
+    "name": "KLX Learning Hub"
+  },
+  "home": {
+    "intro": "Training management, compliance and learning insights for KLX Portugal."
+  },
+  "shell": {
+    "skipToContent": "Skip to main content",
+    "footer": "KLX Learning Hub · Hackathon KLX 2026",
+    "nav": {
+      "label": "Main",
+      "signInHint": "Sign in to see the sections available to your role."
+    },
+    "language": {
+      "label": "Language",
+      "changed": "Language changed to {{language}}"
+    },
+    "theme": {
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
+  }
+}

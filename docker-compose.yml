@@ -1,0 +1,29 @@
+name: klx-learning-hub
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: klx-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-klx_hub}
+      POSTGRES_USER: ${DB_OWNER_USER:-hub_owner}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Set DB_OWNER_PASSWORD in .env}
+      DB_APP_USER: ${DB_APP_USER:-hub_app}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+    # Host port 5433: a native PostgreSQL may already use 5432 on dev machines.
+    # Bound to localhost only.
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - klx-db-data:/var/lib/postgresql/data
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  klx-db-data:

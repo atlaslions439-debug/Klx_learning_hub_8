@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+# Golden IFCAM outputs must keep their exact bytes (BOM, CRLF)
+**/golden/** -text
+outputs/baseline/** -text
+*.csv -text
+*.xlsx binary
+*.docx binary
+*.png binary
+*.jpg binary
