@@ -11,6 +11,7 @@
 - This is a requested product UI direction, **not an official KLX brand palette**. The official teal/navy/cyan assets documented in §1 remain unmodified and are not recoloured.
 - Typography remains the existing self-hosted **Inter** family for consistent rendering and no external font dependency. The screenshot guides the type scale and hierarchy; it does not establish a new official typeface.
 - Status colours remain semantic, distinct from the violet action colour, and always paired with an icon and a text label.
+- Shared cards and controls use softer 16px / 10px corners and restrained hover feedback; motion respects reduced-motion preferences. Team dashboard quick filters use the same underlying status filter as the selector.
 - **Three things the jury should remember**:
   1. Every number can be explained down to its source row (explainable compliance).
   2. The AI shows its verified figures and visibly refuses out-of-scope requests.
@@ -24,6 +25,7 @@
 
 | Asset | Source | What it contains | Use |
 |---|---|---|---|
+| `klx-official-logo.svg` | [KLx website](https://www.klx.pt/wp-content/uploads/2026/03/KLX-Logo.svg) | Official website logo, displayed without modification | Sidebar logo |
 | `KLX_Hackathon_2026_Flow_Vertical_EN 7.png` | Official package | KLX teal `#007D8D`, navy `#153447`, tinted surface `#F1F8F9`, border `#CCE0E5`/`#D0E5E8`, teal variant `#008797` | **Primary colour source** (measured by pixel frequency) |
 | `KLX_Learning_Hub_Functional_Flow_EN 7.png` | Official package | Same teal/navy/surface, connector `#7195A5`, secondary text `#567282` | Confirms the palette; neutral steps |
 | `klx_hackathon_2026_banner.png` (inside the FD) | Official FD | Logo "» KLX / CREDIT AGRICOLE GROUP" in white + cyan chevrons on navy `#00223B`; cyan accents `#02EBFA`, `#21DFEA` | Dark chrome colour, accent cyan, **interim logo source** |
@@ -33,9 +35,7 @@
 | FD body | — | Arial typeface; heading blues `#215E99`, `#0E2740` | Document styling only, not product brand |
 
 **Findings & open design questions**:
-- **DS-Q1**: Two different KLX logo renderings exist (2026 "» KLX" vs 2025 "KLx" X-mark), and **no vector (SVG) logo or brand guideline was supplied**.
-  - Interim: use the 2026 logo exactly as rendered in the official banner (cropped region, no recolouring or reshaping) on the navy sidebar, whose colour `#00223B` is the banner's own background.
-  - Ask the organizers for the official SVG and clear-space rules.
+- **DS-Q1**: The app uses the unmodified SVG from the KLx website on a dark background. The event package also contains 2026 and 2025 logo renderings. Official clear-space rules remain to be confirmed.
 - **DS-Q2**: No official typeface. We propose **Inter** (open licence, self-hosted) with an Arial fallback (Arial is the FD's typeface). This is a proposal, not KLX policy.
 - **DS-Q3**: Light teal `#007D8D` is the right *UI* colour but reads slightly grey as a *chart* fill (OKLCH chroma 0.094 < 0.10 floor). Charts use the validated step `#0097A7` (§10).
 - No brand colour was invented. Every non-extracted colour is labelled [Proposed] below.
@@ -622,7 +622,7 @@ Follows the team's dataviz method (form first, colour last, validated palettes).
 - Applied by setting `data-theme` on `<html>` before Angular boots (inline script in `index.html` hashed in the CSP, or the `APP_INITIALIZER` with a no-flash class).
 - System mode follows `prefers-color-scheme` live (a `matchMedia` listener).
 - Dark mode is a **selected palette** (§3.2–3.3), not an inversion. Every pair was contrast-checked independently.
-- The official banner/logo is shown on navy in both themes (the logo was designed for dark backgrounds).
+- The official website logo is shown on a dark background in both themes.
 
 ---
 

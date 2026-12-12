@@ -21,9 +21,12 @@ import { Component, input } from '@angular/core';
       border: 1px solid var(--color-border-subtle);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-1);
+      position: relative;
+      overflow: hidden;
     }
-    .label { margin: 0 0 var(--space-1); font-size: var(--fs-sm); color: var(--color-text-secondary); }
-    .value { margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); }
+    .tile::before { content: ''; display: block; width: 28px; height: 3px; margin-bottom: var(--space-4); border-radius: var(--radius-pill); background: var(--color-primary); }
+    .label { margin: 0 0 var(--space-2); font-size: var(--fs-sm); color: var(--color-text-secondary); }
+    .value { margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: -0.03em; }
     .detail { margin: var(--space-1) 0 0; font-size: var(--fs-sm); color: var(--color-text-secondary); }
   `,
 })

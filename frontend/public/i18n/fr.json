@@ -61,6 +61,7 @@
   },
   "login": {
     "title": "Connexion", "intro": "Sessions de démonstration — aucun mot de passe requis.",
+    "eyebrow": "Votre espace de formation", "welcome": "Choisissez un profil pour retrouver formations, progression et opportunités au même endroit.",
     "expired": "Session expirée — veuillez vous reconnecter.",
     "demoTitle": "Accès rapide", "demoNote": "Cliquez sur un profil pour vous connecter avec ce rôle.",
     "demoOffline": "Le serveur est indisponible. Les profils sont affichés, mais la connexion nécessite le serveur.",
@@ -126,7 +127,7 @@
   "team": {
     "title": "Tableau de bord de l'équipe", "subtitle": "Statut de conformité de vos collaborateurs directs.",
     "active": "Actifs", "compositionCaption": "Statut des {{total}} membres",
-    "members": "Membres de l'équipe", "atRisk": "À risque", "overdue": "En retard",
+    "members": "Membres de l'équipe", "atRisk": "À risque", "overdue": "En retard", "quickFilters": "Filtres rapides par statut",
     "remind": "Rappeler", "reminded": "Rappel envoyé à {{name}} ({{count}} en attente).",
     "kpis": "Indicateurs détaillés de l'équipe"
   },
@@ -285,6 +286,20 @@
     "disclaimer": "Les réponses sont basées sur les données actuelles. Les réponses générées par l'IA sont clairement identifiées et vérifiées.",
     "conversation": "Conversation", "you": "Vous",
     "question": "Votre question", "hint": "Max 1 000 caractères. Entrée pour envoyer, Maj+Entrée pour un saut de ligne.",
+    "voice": {
+      "privacy": "La dictée utilise le service vocal du navigateur, qui peut transmettre l'audio à son fournisseur. Vérifiez le texte avant l'envoi. La lecture peut être entendue par les personnes à proximité.",
+      "startDictation": "Démarrer la dictée", "stopDictation": "Arrêter la dictée",
+      "dictationUnsupported": "La dictée vocale n'est pas disponible dans ce navigateur. Vous pouvez écrire.",
+      "playbackUnsupported": "La lecture vocale n'est pas disponible dans ce navigateur.",
+      "listening": "Écoute en cours. Arrêtez la dictée avant l'envoi.", "preview": "Reconnaissance :",
+      "permissionDenied": "Accès au microphone refusé. Autorisez-le dans les paramètres du navigateur.",
+      "recognitionError": "La dictée a échoué. Vérifiez votre microphone et votre connexion, puis réessayez.",
+      "playbackError": "La lecture vocale a échoué. Vérifiez le son de votre appareil, puis réessayez.",
+      "limit": "La dictée a été limitée à 1 000 caractères.",
+      "listen": "Écouter", "stop": "Arrêter",
+      "playQuestion": "Écouter la question {{number}}", "stopQuestion": "Arrêter la lecture de la question {{number}}",
+      "playAnswer": "Écouter la réponse {{number}}", "stopAnswer": "Arrêter la lecture de la réponse {{number}}"
+    },
     "ask": "Demander", "thinking": "Réflexion…", "answerReady": "Réponse prête.",
     "suggestions": "Questions suggérées",
     "refused": "Refusé", "aiGenerated": "Généré par l'IA", "ruleBased": "Basé sur les règles",

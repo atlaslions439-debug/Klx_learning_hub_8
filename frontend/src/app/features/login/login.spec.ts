@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { NavIcon } from '../../core/layout/nav-icon';
 import { Login } from './login';
 
 @Pipe({ name: 'transloco', standalone: true })
@@ -30,7 +31,7 @@ describe('Login', () => {
     router.navigateByUrl.mockResolvedValue(true);
 
     await TestBed.configureTestingModule({ imports: [Login] })
-      .overrideComponent(Login, { set: { imports: [ReactiveFormsModule, TestTranslocoPipe] } })
+      .overrideComponent(Login, { set: { imports: [ReactiveFormsModule, TestTranslocoPipe, NavIcon] } })
       .overrideProvider(AuthService, { useValue: auth })
       .overrideProvider(Router, { useValue: router })
       .overrideProvider(TranslocoService, { useValue: { translate: (key: string) => key } })

@@ -6,6 +6,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { DemoSession, Role } from '../../core/api/models';
 import { AuthService } from '../../core/auth/auth.service';
 import { homeFor } from '../../core/auth/guards';
+import { NavIcon } from '../../core/layout/nav-icon';
 import { errorMessage } from '../../core/notify/toast.service';
 
 const DEMO_PROFILES: DemoSession[] = [
@@ -21,14 +22,17 @@ const DEMO_PROFILES: DemoSession[] = [
  */
 @Component({
   selector: 'klx-login',
-  imports: [ReactiveFormsModule, TranslocoPipe],
+  imports: [ReactiveFormsModule, TranslocoPipe, NavIcon],
   template: `
     <div class="login">
-      <div class="page-header">
+      <div class="login-hero">
         <div>
+          <p class="login-hero__eyebrow">{{ 'login.eyebrow' | transloco }}</p>
           <h1>{{ 'login.title' | transloco }}</h1>
           <p>{{ 'login.intro' | transloco }}</p>
+          <p class="login-hero__detail">{{ 'login.welcome' | transloco }}</p>
         </div>
+        <div class="login-hero__icon" aria-hidden="true"><klx-icon name="spark" /></div>
       </div>
 
       @if (auth.sessionExpired()) {
@@ -48,6 +52,7 @@ const DEMO_PROFILES: DemoSession[] = [
           @for (s of sessions(); track s.role) {
             <li>
               <button type="button" class="session" (click)="signIn(s.email, s.role)" [disabled]="busy()">
+                <span class="session__top"><span class="session__icon"><klx-icon [name]="roleIcons[s.role]" /></span><span class="session__arrow" aria-hidden="true">&#8599;</span></span>
                 <span class="session__role">{{ 'roles.' + s.role | transloco }}</span>
                 <span class="session__email">{{ s.email }}</span>
                 <span class="session__desc">{{ 'login.roleDesc.' + s.role | transloco }}</span>
@@ -86,17 +91,35 @@ const DEMO_PROFILES: DemoSession[] = [
     </div>
   `,
   styles: `
-    .login { max-width: 960px; display: grid; gap: var(--space-6); }
-    .sessions { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-    .session {
-      width: 100%; height: 100%; display: grid; gap: var(--space-1); text-align: left; padding: var(--space-4);
-      font: inherit; color: var(--color-text-primary); background: var(--color-surface-subtle);
-      border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); cursor: pointer;
-      &:hover { border-color: var(--color-primary); }
+    .login { max-width: 1100px; display: grid; gap: var(--space-5); }
+    .login-hero {
+      display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);
+      padding: clamp(24px, 4vw, 40px); border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-lg); background: var(--color-surface);
+      box-shadow: var(--shadow-1);
     }
+    .login-hero h1 { margin: 0 0 var(--space-2); }
+    .login-hero p { margin: 0; color: var(--color-text-secondary); }
+    .login-hero .login-hero__eyebrow { margin-bottom: var(--space-2); color: var(--color-primary); font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: 0.1em; text-transform: uppercase; }
+    .login-hero .login-hero__detail { margin-top: var(--space-3); max-width: 55ch; }
+    .login-hero__icon { display: grid; place-items: center; width: 72px; height: 72px; flex: none; border-radius: var(--radius-lg); background: var(--color-primary-soft); color: var(--color-primary); }
+    .sessions { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+    .session {
+      width: 100%; height: 100%; display: grid; align-content: start; gap: var(--space-2); text-align: left; padding: var(--space-4);
+      font: inherit; color: var(--color-text-primary); background: var(--color-surface);
+      border: 1px solid var(--color-border-control); border-radius: var(--radius-lg); cursor: pointer;
+      transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+      &:hover:not(:disabled) { border-color: var(--color-primary); box-shadow: var(--shadow-2); transform: translateY(-2px); }
+      &:disabled { opacity: 0.65; cursor: not-allowed; }
+    }
+    .session__top { display: flex; align-items: start; justify-content: space-between; }
+    .session__icon { display: grid; place-items: center; width: 40px; height: 40px; color: var(--color-primary); background: var(--color-primary-soft); border-radius: var(--radius-md); }
+    .session__arrow { color: var(--color-text-secondary); font-size: var(--fs-lg); }
     .session__role { font-weight: var(--fw-semibold); font-size: var(--fs-lg); }
     .session__email { font-size: var(--fs-sm); color: var(--color-text-secondary); overflow-wrap: anywhere; }
-    .session__desc { font-size: var(--fs-sm); }
+    .session__desc { font-size: var(--fs-sm); color: var(--color-text-secondary); }
+    @media (max-width: 600px) { .login-hero__icon { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .session:hover:not(:disabled) { transform: none; } }
   `,
 })
 export class Login implements OnInit {
@@ -105,6 +128,7 @@ export class Login implements OnInit {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly roles: Role[] = ['EMPLOYEE', 'MANAGER', 'TRAINING', 'FINANCE'];
+  protected readonly roleIcons: Record<Role, string> = { EMPLOYEE: 'book', MANAGER: 'assign', TRAINING: 'chart', FINANCE: 'check' };
   protected readonly sessions = signal<DemoSession[]>(DEMO_PROFILES);
   protected readonly demoProfilesUnavailable = signal(false);
   protected readonly busy = signal(false);

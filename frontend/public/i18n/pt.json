@@ -61,6 +61,7 @@
   },
   "login": {
     "title": "Iniciar sessão", "intro": "Sessões de demonstração — sem palavra-passe.",
+    "eyebrow": "O seu espaço de aprendizagem", "welcome": "Escolha um perfil para explorar formação, progresso e oportunidades num só lugar.",
     "expired": "Sessão expirada — inicie sessão novamente.",
     "demoTitle": "Acesso rápido", "demoNote": "Clique num perfil para iniciar sessão com esse perfil.",
     "demoOffline": "O servidor está indisponível. Os perfis são apresentados, mas iniciar sessão requer o servidor.",
@@ -126,7 +127,7 @@
   "team": {
     "title": "Painel da equipa", "subtitle": "Estado de conformidade dos seus colaboradores diretos.",
     "active": "Ativos", "compositionCaption": "Estado dos {{total}} membros",
-    "members": "Membros da equipa", "atRisk": "Em risco", "overdue": "Atrasados",
+    "members": "Membros da equipa", "atRisk": "Em risco", "overdue": "Atrasados", "quickFilters": "Filtros rápidos por estado",
     "remind": "Lembrar", "reminded": "Lembrete enviado a {{name}} ({{count}} pendentes).",
     "kpis": "KPIs detalhados da equipa"
   },
@@ -285,6 +286,20 @@
     "disclaimer": "As respostas baseiam-se nos dados atuais. As respostas geradas por IA são claramente identificadas e verificadas.",
     "conversation": "Conversa", "you": "Você",
     "question": "A sua pergunta", "hint": "Máx 1 000 caracteres. Enter para enviar, Shift+Enter para nova linha.",
+    "voice": {
+      "privacy": "O ditado utiliza o serviço de voz do navegador, que pode enviar áudio ao seu fornecedor. Reveja o texto antes de enviar. A reprodução pode ser ouvida por outras pessoas próximas.",
+      "startDictation": "Iniciar ditado", "stopDictation": "Parar ditado",
+      "dictationUnsupported": "O ditado por voz não está disponível neste navegador. Pode escrever.",
+      "playbackUnsupported": "A reprodução por voz não está disponível neste navegador.",
+      "listening": "A ouvir. Pare o ditado antes de enviar.", "preview": "A reconhecer:",
+      "permissionDenied": "Acesso ao microfone negado. Autorize-o nas definições do navegador.",
+      "recognitionError": "O ditado falhou. Verifique o microfone e a ligação e tente novamente.",
+      "playbackError": "A reprodução por voz falhou. Verifique o áudio do dispositivo e tente novamente.",
+      "limit": "O ditado foi limitado a 1 000 caracteres.",
+      "listen": "Ouvir", "stop": "Parar",
+      "playQuestion": "Ouvir pergunta {{number}}", "stopQuestion": "Parar leitura da pergunta {{number}}",
+      "playAnswer": "Ouvir resposta {{number}}", "stopAnswer": "Parar leitura da resposta {{number}}"
+    },
     "ask": "Perguntar", "thinking": "A pensar…", "answerReady": "Resposta pronta.",
     "suggestions": "Perguntas sugeridas",
     "refused": "Recusado", "aiGenerated": "Gerado por IA", "ruleBased": "Baseado em regras",

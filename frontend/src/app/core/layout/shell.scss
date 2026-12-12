@@ -93,6 +93,7 @@
   padding: var(--space-6) var(--space-4);
   background: var(--color-chrome);
   color: var(--color-chrome-text);
+  border-right: 1px solid var(--color-border-subtle);
 }
 
 .sidebar__note {
@@ -104,7 +105,7 @@
   grid-area: main;
   width: 100%;
   max-width: var(--content-max);
-  padding: var(--space-8) var(--space-6);
+  padding: var(--space-8) clamp(var(--space-4), 3vw, var(--space-10));
 
   &:focus {
     outline: none;
@@ -127,9 +128,11 @@
 }
 
 .brand__logo {
-  // Official logo crop shown unmodified on its own navy background (DESIGN_SYSTEM.md DS-Q1).
   width: 160px;
   height: auto;
+  padding: var(--space-3);
+  background: var(--klx-navy-950);
+  border-radius: var(--radius-sm);
 }
 
 .brand__product {
@@ -156,6 +159,7 @@
     color: var(--color-chrome-text);
     text-decoration: none;
     border-left: 3px solid transparent;
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
 
     &:hover { background: var(--color-primary-soft); color: var(--color-chrome-text); }
     &.active { background: var(--color-primary-soft); border-left-color: var(--color-primary); font-weight: var(--fw-semibold); }
@@ -229,6 +233,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
 
   strong { color: var(--color-text-primary); font-weight: var(--fw-semibold); }
 }

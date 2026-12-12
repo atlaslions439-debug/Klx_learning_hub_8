@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -49,14 +50,23 @@ public class AiPhraser {
         - Answer in the language code given in <language>, in at most 120 words, plain text without markdown headings.""";
 
     private final AnthropicClient client;
+    private final OllamaPhraser ollama;
+    private final String provider;
 
-    public AiPhraser(@Value("${klx.ai.anthropic-api-key:}") String apiKey) {
-        this.client = apiKey == null || apiKey.isBlank() ? null
+    @Autowired
+    public AiPhraser(@Value("${klx.ai.anthropic-api-key:}") String apiKey,
+                     @Value("${klx.ai.provider:anthropic}") String provider, OllamaPhraser ollama) {
+        if (!Set.of("anthropic", "ollama", "rules").contains(provider)) {
+            throw new IllegalArgumentException("Invalid AI provider; expected anthropic, ollama or rules");
+        }
+        this.provider = provider;
+        this.ollama = ollama;
+        this.client = !"anthropic".equals(provider) || apiKey == null || apiKey.isBlank() ? null
             : AnthropicOkHttpClient.builder().apiKey(apiKey).maxRetries(1).build();
     }
 
     public boolean enabled() {
-        return client != null;
+        return "ollama".equals(provider) || client != null;
     }
 
     public Outcome phrase(String language, String question, String ruleAnswer, String factsJson) {
@@ -64,12 +74,15 @@ public class AiPhraser {
     }
 
     public Outcome phrase(String language, String question, String pageContext, String ruleAnswer, String factsJson) {
-        if (client == null) {
+        if (!enabled()) {
             return new Outcome(Optional.empty(), false, "AI provider not configured", null);
         }
         String user = "<language>" + language + "</language>\n<page_context>" + escape(pageContext)
             + "</page_context>\n<question>" + escape(question) + "</question>\n"
             + "<rule_based_answer>" + escape(ruleAnswer) + "</rule_based_answer>\n<facts>" + escape(factsJson) + "</facts>";
+        if ("ollama".equals(provider)) {
+            return ollama.phrase(SYSTEM, user, ruleAnswer + "\n" + factsJson);
+        }
         try {
             MessageCreateParams params = MessageCreateParams.builder()
                 .model(MODEL)

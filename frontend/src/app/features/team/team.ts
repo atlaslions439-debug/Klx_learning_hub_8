@@ -47,6 +47,14 @@ import { StatusBar } from '../../shared/viz/charts';
           <div class="card__header">
             <h2 id="members-title">{{ 'team.members' | transloco }}</h2>
           </div>
+          <div class="quick-filters" role="group" [attr.aria-label]="'team.quickFilters' | transloco">
+            <button type="button" class="btn btn--small" [class.btn--primary]="!status()"
+                    [attr.aria-pressed]="!status()" aria-controls="team-members-table" (click)="status.set('')">{{ 'common.all' | transloco }}</button>
+            <button type="button" class="btn btn--small" [class.btn--primary]="status() === 'AT_RISK'"
+                    [attr.aria-pressed]="status() === 'AT_RISK'" aria-controls="team-members-table" (click)="status.set('AT_RISK')">{{ 'status.AT_RISK' | transloco }}</button>
+            <button type="button" class="btn btn--small" [class.btn--primary]="status() === 'NON_COMPLIANT'"
+                    [attr.aria-pressed]="status() === 'NON_COMPLIANT'" aria-controls="team-members-table" (click)="status.set('NON_COMPLIANT')">{{ 'status.NON_COMPLIANT' | transloco }}</button>
+          </div>
           <div class="filters" role="search">
             <div class="field">
               <label for="team-q">{{ 'common.search' | transloco }}</label>
@@ -54,7 +62,7 @@ import { StatusBar } from '../../shared/viz/charts';
             </div>
             <div class="field">
               <label for="team-status">{{ 'common.status' | transloco }}</label>
-              <select id="team-status" class="select" (change)="status.set($any($event.target).value)">
+              <select id="team-status" class="select" [value]="status()" (change)="status.set($any($event.target).value)">
                 <option value="">{{ 'common.all' | transloco }}</option>
                 @for (s of statuses; track s) { <option [value]="s">{{ 'status.' + s | transloco }}</option> }
               </select>
@@ -62,7 +70,7 @@ import { StatusBar } from '../../shared/viz/charts';
           </div>
           <p class="visually-hidden" aria-live="polite">{{ 'common.results' | transloco: { count: rows().length } }}</p>
           <div class="table-wrap">
-            <table class="data data--stack">
+            <table id="team-members-table" class="data data--stack">
               <caption class="visually-hidden">{{ 'team.members' | transloco }}</caption>
               <thead><tr>
                 <th scope="col">{{ 'common.name' | transloco }}</th>
@@ -101,6 +109,7 @@ import { StatusBar } from '../../shared/viz/charts';
       <div class="skeleton" aria-busy="true"></div>
     }
   `,
+  styles: `.quick-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }`,
 })
 export class Team implements OnInit {
   private readonly api = inject(ApiService);

@@ -1,4 +1,41 @@
-import { assistantAnswerSegments } from './assistant-panel';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { JsonPipe } from '@angular/common';
+import { Pipe, PipeTransform, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslocoService } from '@jsverse/transloco';
+
+import { ApiService } from '../../core/api/api.service';
+import { LanguageService } from '../../core/i18n/language.service';
+import { DayPipe } from '../../shared/format/format.pipes';
+import { AssistantPanel, assistantAnswerSegments } from './assistant-panel';
+
+@Pipe({ name: 'transloco', standalone: true })
+class TestTranslocoPipe implements PipeTransform {
+  transform(key: string): string { return key; }
+}
+
+class FakeRecognition {
+  static current: FakeRecognition;
+  lang = '';
+  continuous = false;
+  interimResults = false;
+  onresult: ((event: Event & { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null = null;
+  onerror: ((event: Event & { error: string }) => void) | null = null;
+  onend: (() => void) | null = null;
+  start = vi.fn();
+  stop = vi.fn(() => this.onend?.());
+  abort = vi.fn();
+
+  constructor() { FakeRecognition.current = this; }
+}
+
+class FakeUtterance {
+  lang = '';
+  onend: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  constructor(readonly text: string) {}
+}
 
 describe('assistantAnswerSegments', () => {
   it('links only HTTPS URLs on supported learning-provider domains', () => {
@@ -7,6 +44,120 @@ describe('assistantAnswerSegments', () => {
       { text: 'https://www.linkedin.com/learning/example', url: 'https://www.linkedin.com/learning/example' },
       { text: '.' },
     ]);
+  });
+
+  describe('assistant voice controls', () => {
+    const get = vi.fn();
+    const post = vi.fn();
+    const speak = vi.fn();
+    const cancel = vi.fn();
+
+    beforeEach(async () => {
+      Object.defineProperty(window, 'SpeechRecognition', { configurable: true, value: FakeRecognition });
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak, cancel } });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: FakeUtterance });
+      get.mockResolvedValue([]);
+      post.mockResolvedValue({
+        text: 'Verified response', source: 'RULES', facts: [], suggestions: [], scope: 'SELF',
+        referenceDate: '2026-01-01', refused: false, injectionDetected: false,
+        aiConfigured: true, aiRejectedReason: null, intent: 'TEST',
+      });
+      await TestBed.configureTestingModule({ imports: [AssistantPanel] })
+        .overrideComponent(AssistantPanel, { set: { imports: [ReactiveFormsModule, TestTranslocoPipe, DayPipe, JsonPipe] } })
+        .overrideProvider(ApiService, { useValue: { get, post } })
+        .overrideProvider(LanguageService, { useValue: { language: signal('fr') } })
+        .overrideProvider(TranslocoService, { useValue: { translate: (key: string) => key } })
+        .overrideProvider(LiveAnnouncer, { useValue: { announce: vi.fn().mockResolvedValue(undefined) } })
+        .compileComponents();
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(window, 'SpeechRecognition');
+      Reflect.deleteProperty(window, 'speechSynthesis');
+      Reflect.deleteProperty(window, 'SpeechSynthesisUtterance');
+      vi.clearAllMocks();
+    });
+
+    it('dictates into the editable message without sending it and stops on destruction', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      const recognition = FakeRecognition.current;
+      expect(recognition.lang).toBe('fr-FR');
+      recognition.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'Bonjour' } }],
+      }));
+      await fixture.whenStable();
+      expect(root.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('Bonjour');
+      expect(post).not.toHaveBeenCalled();
+      expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+      fixture.destroy();
+      expect(recognition.abort).toHaveBeenCalledOnce();
+    });
+
+    it('reports microphone permission denial and leaves typing available', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      FakeRecognition.current.onerror?.(Object.assign(new Event('error'), { error: 'not-allowed' }));
+      FakeRecognition.current.onend?.();
+      await fixture.whenStable();
+      expect(root.textContent).toContain('assistant.voice.permissionDenied');
+      expect(root.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(false);
+      fixture.destroy();
+    });
+
+    it('shows a typing fallback when speech recognition is unavailable', async () => {
+      Reflect.deleteProperty(window, 'SpeechRecognition');
+      Reflect.deleteProperty(window, 'webkitSpeechRecognition');
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      expect(root.querySelector<HTMLButtonElement>('.voice-controls button')?.disabled).toBe(true);
+      expect(root.textContent).toContain('assistant.voice.dictationUnsupported');
+      fixture.destroy();
+    });
+
+    it('offers suggested questions in the compact assistant panel', async () => {
+      get.mockResolvedValue(['Show my next deadline']);
+      const fixture = TestBed.createComponent(AssistantPanel);
+      fixture.componentRef.setInput('compact', true);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.suggestions button')?.click();
+      await fixture.whenStable();
+      expect(post).toHaveBeenCalledWith('/assistant/ask', expect.objectContaining({ question: 'Show my next deadline' }));
+      fixture.destroy();
+    });
+
+    it('limits dictated text and reports when it has been shortened', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      FakeRecognition.current.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'a'.repeat(1001) } }],
+      }));
+      await fixture.whenStable();
+      expect(root.querySelector<HTMLTextAreaElement>('textarea')?.value).toHaveLength(1000);
+      expect(root.textContent).toContain('assistant.voice.limit');
+      fixture.destroy();
+    });
+
+    it('plays the chosen response and stops it when the panel is closed', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      await fixture.componentInstance.ask('My question');
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.answer .voice-play')?.click();
+      expect(speak).toHaveBeenCalledOnce();
+      expect(speak.mock.calls[0][0]).toMatchObject({ text: 'Verified response', lang: 'fr-FR' });
+      fixture.destroy();
+      expect(cancel).toHaveBeenCalledOnce();
+    });
   });
 
   it('leaves untrusted or non-HTTPS URLs as plain text', () => {

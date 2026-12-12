@@ -164,7 +164,7 @@ public class AssistantService {
         String finalText = text;
         AiPhraser.Outcome ai = new AiPhraser.Outcome(java.util.Optional.empty(), false,
             phraser.enabled() ? null : "AI provider not configured", null);
-        if (!refused && intent != Intent.UNSUPPORTED && phraser.enabled()) {
+        if (!refused && !injection && intent != Intent.UNSUPPORTED && phraser.enabled()) {
             ai = phraser.phrase(lang, question, context, text, json.writeValueAsString(facts));
             if (ai.text().isPresent()) {
                 finalText = ai.text().get();

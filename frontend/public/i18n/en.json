@@ -61,6 +61,7 @@
   },
   "login": {
     "title": "Sign in", "intro": "Demo sessions — no password required.",
+    "eyebrow": "Your learning workspace", "welcome": "Choose a profile to explore learning, progress and opportunities in one place.",
     "expired": "Session expired — please sign in again.",
     "demoTitle": "Quick access", "demoNote": "Click a profile to sign in as that role.",
     "demoOffline": "The backend is unavailable. Profiles are shown, but signing in still requires the backend.",
@@ -126,7 +127,7 @@
   "team": {
     "title": "Team dashboard", "subtitle": "Compliance status of your direct reports.",
     "active": "Active", "compositionCaption": "Status of {{total}} team members",
-    "members": "Team members", "atRisk": "At risk", "overdue": "Overdue",
+    "members": "Team members", "atRisk": "At risk", "overdue": "Overdue", "quickFilters": "Quick status filters",
     "remind": "Remind", "reminded": "Reminder sent to {{name}} ({{count}} pending).",
     "kpis": "Detailed team KPIs"
   },
@@ -285,6 +286,20 @@
     "disclaimer": "Answers are based on current data. AI-generated answers are clearly labelled and verified against the facts.",
     "conversation": "Conversation", "you": "You",
     "question": "Your question", "hint": "Max 1 000 characters. Enter to send, Shift+Enter for a new line.",
+    "voice": {
+      "privacy": "Dictation uses your browser's speech service, which may send audio to its provider. Review the text before sending. Playback may be heard by others nearby.",
+      "startDictation": "Start dictation", "stopDictation": "Stop dictation",
+      "dictationUnsupported": "Voice dictation is unavailable in this browser. You can still type.",
+      "playbackUnsupported": "Voice playback is unavailable in this browser.",
+      "listening": "Listening. Stop dictation before sending.", "preview": "Recognizing:",
+      "permissionDenied": "Microphone access was denied. Allow it in your browser settings to use dictation.",
+      "recognitionError": "Dictation failed. Check your microphone and connection, then try again.",
+      "playbackError": "Voice playback failed. Check your device audio and try again.",
+      "limit": "Dictation was shortened to the 1,000-character limit.",
+      "listen": "Listen", "stop": "Stop",
+      "playQuestion": "Listen to question {{number}}", "stopQuestion": "Stop reading question {{number}}",
+      "playAnswer": "Listen to response {{number}}", "stopAnswer": "Stop reading response {{number}}"
+    },
     "ask": "Ask", "thinking": "Thinking…", "answerReady": "Answer ready.",
     "suggestions": "Suggested questions",
     "refused": "Refused", "aiGenerated": "AI-generated", "ruleBased": "Rule-based",

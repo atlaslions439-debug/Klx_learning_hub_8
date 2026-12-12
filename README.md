@@ -76,8 +76,24 @@ All secrets come from environment variables (see [`.env.example`](.env.example))
 | `CORS_ALLOWED_ORIGINS` | Backend | Comma-separated browser origins |
 | `KLX_DATA_DIR` | Backend | Folder that holds the official datasets |
 | `ANTHROPIC_API_KEY` | Backend (AI) | Optional; without it the deterministic template assistant is used |
+| `AI_PROVIDER` | Backend (AI) | `anthropic` (default), `ollama` (local), or `rules` (no AI call) |
 
 Profiles: default (dev), `demo` (jury demo, API explorer off), `test`.
+
+### Optional local AI
+
+Install Ollama separately and configure its **local-only mode**, disabling cloud features as described in
+the [Ollama FAQ](https://docs.ollama.com/faq). Download the local `llama3.2:3b` model with
+`ollama pull llama3.2:3b`, then run Ollama on `127.0.0.1:11434` and configure `AI_PROVIDER=ollama`
+for the backend process. The application sends authorized, scoped question data only to that loopback
+address. The backend and PostgreSQL are still required; an unavailable Ollama or model falls back
+to the rule-based answer. The model only rephrases supported, deterministic answers; it does not
+provide an MCP server, general chat, verified external course ratings, or new catalogue data.
+
+The assistant supports optional browser voice dictation and message playback when available.
+Dictation may send microphone audio to the browser's speech provider; users explicitly start it,
+review the editable transcript, stop dictation, and send the message themselves. Browser permission
+and a supported browser are required. Playback can be heard by people nearby.
 
 ## Repository layout
 
