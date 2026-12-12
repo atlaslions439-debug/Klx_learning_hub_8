@@ -103,6 +103,20 @@ The conversation interface does not send its questions or app data to an online 
 it uses deterministic answers, optionally rephrased by local Ollama. It does not provide general chat
 or use previous turns as conversational context.
 
+For a pending course or certification request at the manager stage, the direct manager can see a
+learning-progress suggestion in Approvals or ask the assistant “Review request R123”. It averages
+the latest known progress for each identifiable previous course in the 12 months ending on the
+configured reference date, counts completed courses as 100%, and excludes the requested course.
+Records without a usable date, course identity or progress are reported as incomplete; future and
+out-of-window records are excluded. Course identities use the catalogue ID or the provider's content
+ID, without guessing matches between them. Missing dates are counted before checking the window;
+other incomplete records are counted only within it. Each incomplete record is counted once, in
+date, identity, then progress order. Same-day ties use the highest activity ID. The displayed average is truncated to two decimal places;
+the 80% threshold uses the unrounded average. At least one course is needed to suggest approval;
+otherwise, or below 80%, further review is suggested, not rejection. This is not a performance
+rating and does not assess budget, relevance or other factors. The manager decides manually; request
+reviews are not sent to any AI model.
+
 The database integration test `AssistantConversationJdbcIT` runs only when
 `ASSISTANT_TEST_DATABASE_URL` and `ASSISTANT_TEST_DATABASE_PASSWORD` point to an isolated disposable
 local PostgreSQL database named `assistant_history_test`, with a `hub_test` owner and `currentSchema=hub`.

@@ -188,6 +188,19 @@ export interface RequestLearningEvidence {
   latestActivityDate: string | null;
 }
 
+export interface RequestLearningRecommendation {
+  suggestion: 'APPROVE' | 'REVIEW';
+  progressPercent: number | null;
+  courses: number;
+  completedCourses: number;
+  incompleteRecords: number;
+  missingDateRecords: number;
+  missingIdentityRecords: number;
+  missingProgressRecords: number;
+  periodStart: string;
+  periodEnd: string;
+}
+
 export interface TrainingRequest {
   id: string;
   employeeId: number;
@@ -209,6 +222,7 @@ export interface TrainingRequest {
   implemented: boolean;
   seededState: string | null;
   learningEvidence: RequestLearningEvidence | null;
+  learningRecommendation: RequestLearningRecommendation | null;
 }
 
 export interface Profile {

@@ -19,6 +19,11 @@ final class Templates {
             Map.entry("injectionNote", "Note: instructions to change my rules or your permissions were ignored. This answer only uses data your role may see."),
             Map.entry("unsupported.EMPLOYEE", "I can answer: your pending mandatory training, your next deadline, your compliance status, your recommendations, your observed learning hours and verified learning paths."),
             Map.entry("unsupported.MANAGER", "I can answer: which direct reports are at risk, which are non-compliant, your team's compliance and team KPIs."),
+            Map.entry("requestReview.missing", "Give the ID of one pending request awaiting your manager decision, for example: Review request R123."),
+            Map.entry("requestReview.APPROVE", "Suggest approval"),
+            Map.entry("requestReview.REVIEW", "Further review needed (not a rejection)"),
+            Map.entry("requestReview.result", "Request {0}: {1}. Learning progress: {2} across {3} distinct previous courses, including {4} completed. Incomplete records excluded: {5} (missing date: {8}; missing course identity: {9}; missing or invalid progress: {10}). Period: {6} to {7}."),
+            Map.entry("requestReview.notice", "This is average known course progress, not an employee performance rating. At least one course and 80% progress are required for an approval suggestion. History may be incomplete; budget, relevance and other factors are not assessed. You make the final decision."),
             Map.entry("unsupported.TRAINING", "I can answer: compliance by business unit, overdue training, the latest IFCAM changes and exceptions, and executive KPIs."),
             Map.entry("pending.head", "You have {0} pending mandatory obligation(s):"),
             Map.entry("next.none", "You have no upcoming deadline. Overdue obligations: {0}."),
@@ -65,6 +70,11 @@ final class Templates {
             Map.entry("injectionNote", "Remarque : les instructions visant à modifier mes règles ou vos autorisations ont été ignorées. Cette réponse n'utilise que les données autorisées pour votre rôle."),
             Map.entry("unsupported.EMPLOYEE", "Je peux répondre sur : vos formations obligatoires en attente, votre prochaine échéance, votre statut de conformité, vos recommandations, vos heures observées et les parcours vérifiés."),
             Map.entry("unsupported.MANAGER", "Je peux répondre sur : les collaborateurs directs à risque, ceux non conformes, la conformité de votre équipe et ses KPI."),
+            Map.entry("requestReview.missing", "Indiquez l'identifiant d'une demande en attente de votre décision de manager, par exemple : Examiner la demande R123."),
+            Map.entry("requestReview.APPROVE", "Approbation suggérée"),
+            Map.entry("requestReview.REVIEW", "Examen complémentaire nécessaire (pas un refus)"),
+            Map.entry("requestReview.result", "Demande {0} : {1}. Progression des formations : {2} sur {3} cours précédents distincts, dont {4} terminés. Enregistrements incomplets exclus : {5} (date manquante : {8} ; identité du cours manquante : {9} ; progression manquante ou invalide : {10}). Période : du {6} au {7}."),
+            Map.entry("requestReview.notice", "Il s'agit de la progression moyenne connue des cours, et non d'une évaluation de performance. Un cours minimum et 80 % de progression sont nécessaires pour suggérer une approbation. L'historique peut être incomplet ; le budget, la pertinence et les autres facteurs ne sont pas évalués. Vous prenez la décision finale."),
             Map.entry("unsupported.TRAINING", "Je peux répondre sur : la conformité par BU, les formations en retard, les derniers changements et exceptions IFCAM, et les KPI exécutifs."),
             Map.entry("pending.head", "Vous avez {0} obligation(s) obligatoire(s) en attente :"),
             Map.entry("next.none", "Vous n'avez aucune échéance à venir. Obligations en retard : {0}."),
@@ -111,6 +121,11 @@ final class Templates {
             Map.entry("injectionNote", "Nota: as instruções para alterar as minhas regras ou as suas permissões foram ignoradas. Esta resposta usa apenas dados autorizados para o seu perfil."),
             Map.entry("unsupported.EMPLOYEE", "Posso responder sobre: as suas formações obrigatórias pendentes, o próximo prazo, o seu estado de conformidade, as suas recomendações, as horas observadas e os percursos verificados."),
             Map.entry("unsupported.MANAGER", "Posso responder sobre: os subordinados diretos em risco, os não conformes, a conformidade da equipa e os KPI da equipa."),
+            Map.entry("requestReview.missing", "Indique o identificador de um pedido pendente da sua decisão de gestor, por exemplo: Rever pedido R123."),
+            Map.entry("requestReview.APPROVE", "Aprovação sugerida"),
+            Map.entry("requestReview.REVIEW", "Necessária análise adicional (não é uma rejeição)"),
+            Map.entry("requestReview.result", "Pedido {0}: {1}. Progresso de aprendizagem: {2} em {3} cursos anteriores distintos, incluindo {4} concluídos. Registos incompletos excluídos: {5} (data em falta: {8}; identidade do curso em falta: {9}; progresso em falta ou inválido: {10}). Período: {6} a {7}."),
+            Map.entry("requestReview.notice", "Esta é a média do progresso conhecido nos cursos, não uma avaliação de desempenho. É necessário pelo menos um curso e 80% de progresso para sugerir a aprovação. O histórico pode estar incompleto; orçamento, relevância e outros fatores não são avaliados. A decisão final é sua."),
             Map.entry("unsupported.TRAINING", "Posso responder sobre: conformidade por BU, formações em atraso, as últimas alterações e exceções IFCAM e os KPI executivos."),
             Map.entry("pending.head", "Tem {0} obrigação(ões) obrigatória(s) pendente(s):"),
             Map.entry("next.none", "Não tem prazos futuros. Obrigações em atraso: {0}."),
@@ -156,15 +171,15 @@ final class Templates {
     private static final Map<String, Map<AppRole, List<String>>> SUGGESTIONS = Map.of(
         "en", Map.of(
             AppRole.EMPLOYEE, List.of("What mandatory training is pending?", "What is my next deadline?", "Am I compliant?", "What are my recommendations?", "Build a roadmap for my certification goal"),
-            AppRole.MANAGER, List.of("Which direct reports are at risk?", "Which direct reports are non-compliant?", "What is my team's compliance?"),
+            AppRole.MANAGER, List.of("Which direct reports are at risk?", "Which direct reports are non-compliant?", "What is my team's compliance?", "Review request R123"),
             AppRole.TRAINING, List.of("What is compliance by BU?", "Which training is overdue?", "What changed in the IFCAM directory?", "Show executive KPI insights")),
         "fr", Map.of(
             AppRole.EMPLOYEE, List.of("Quelles formations obligatoires sont en attente ?", "Quelle est ma prochaine échéance ?", "Suis-je conforme ?", "Quelles sont mes recommandations ?", "Créez un parcours pour mon objectif de certification"),
-            AppRole.MANAGER, List.of("Quels collaborateurs directs sont à risque ?", "Quels collaborateurs directs sont non conformes ?", "Quelle est la conformité de mon équipe ?"),
+            AppRole.MANAGER, List.of("Quels collaborateurs directs sont à risque ?", "Quels collaborateurs directs sont non conformes ?", "Quelle est la conformité de mon équipe ?", "Examiner la demande R123"),
             AppRole.TRAINING, List.of("Quelle est la conformité par BU ?", "Quelles formations sont en retard ?", "Qu'est-ce qui a changé dans l'annuaire IFCAM ?", "Afficher les indicateurs KPI exécutifs")),
         "pt", Map.of(
             AppRole.EMPLOYEE, List.of("Que formação obrigatória está pendente?", "Qual é o meu próximo prazo?", "Estou conforme?", "Quais são as minhas recomendações?", "Crie um roteiro para o meu objetivo de certificação"),
-            AppRole.MANAGER, List.of("Que subordinados diretos estão em risco?", "Que subordinados diretos estão não conformes?", "Qual é a conformidade da minha equipa?"),
+            AppRole.MANAGER, List.of("Que subordinados diretos estão em risco?", "Que subordinados diretos estão não conformes?", "Qual é a conformidade da minha equipa?", "Rever pedido R123"),
             AppRole.TRAINING, List.of("Qual é a conformidade por BU?", "Que formações estão em atraso?", "O que mudou no diretório IFCAM?", "Mostrar indicadores KPI executivos")));
 
     static String lang(String l) {

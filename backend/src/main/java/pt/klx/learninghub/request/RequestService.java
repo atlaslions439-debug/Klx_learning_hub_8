@@ -1,9 +1,11 @@
 package pt.klx.learninghub.request;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -41,12 +43,19 @@ public class RequestService {
                                    int recordsMissingHours, LocalDate latestActivityDate) {
     }
 
+    public record LearningRecommendation(String suggestion, BigDecimal progressPercent, int courses,
+                                         int completedCourses, int incompleteRecords, int missingDateRecords,
+                                         int missingIdentityRecords, int missingProgressRecords,
+                                         LocalDate periodStart, LocalDate periodEnd) {
+    }
+
     /** Finance sees only what a paid approval needs: no learning history. */
     public record RequestDto(String id, long employeeId, String employeeName, String courseId, String courseTitle,
                              String certificationId, String certificationName, LocalDate requestDate,
                              BigDecimal costEur, BigDecimal durationHours, String justification, String costCentre,
                              String state, String nextRole, List<String> stages, List<DecisionDto> decisions,
-                             boolean paid, boolean implemented, String seededState, LearningEvidence learningEvidence) {
+                             boolean paid, boolean implemented, String seededState, LearningEvidence learningEvidence,
+                             LearningRecommendation learningRecommendation) {
     }
 
     public record NewRequest(String courseId, String certificationId, BigDecimal costEur, BigDecimal durationHours,
@@ -298,12 +307,76 @@ public class RequestService {
         LearningEvidence learningEvidence = managerView && r.paid() && d.state() == State.PENDING
             && "MANAGER".equals(d.nextRole())
                 ? summarizeLearningHistory(s.activitiesByEmployee.getOrDefault(r.employeeId(), List.of())) : null;
+        LearningRecommendation recommendation = managerView && d.state() == State.PENDING && "MANAGER".equals(d.nextRole())
+            ? recommend(s.activitiesByEmployee.getOrDefault(r.employeeId(), List.of()), r.courseId(),
+                config.settings().referenceDate()) : null;
         List<DecisionDto> ds = r.decisions().stream().map(x -> new DecisionDto(x.sequence(), x.role(), x.decision(),
             x.decisionDate(), x.actor() == null ? "role-level seeded decision" : x.actor())).toList();
         return new RequestDto(r.id(), r.employeeId(), e == null ? null : e.fullName(), r.courseId(),
             c == null ? null : c.title(), r.certificationId(), cert == null ? null : cert.name(), r.requestDate(),
             r.costEur(), r.durationHours(), r.justification(), r.costCentre(), d.state().name(), d.nextRole(),
-            d.stages(), ds, r.paid(), !financeView && implemented, r.seededState(), learningEvidence);
+            d.stages(), ds, r.paid(), !financeView && implemented, r.seededState(), learningEvidence, recommendation);
+    }
+
+    static LearningRecommendation recommend(List<Activity> activities, String requestedCourse, LocalDate referenceDate) {
+        LocalDate start = referenceDate.minusYears(1).plusDays(1);
+        Map<String, Activity> latest = new HashMap<>();
+        int missingDate = 0;
+        int missingIdentity = 0;
+        int missingProgress = 0;
+        for (Activity activity : activities) {
+            if (requestedCourse != null && requestedCourse.equals(activity.courseId())) {
+                continue;
+            }
+            LocalDate date = observationDate(activity);
+            if (date == null) {
+                missingDate++;
+                continue;
+            }
+            if (date.isBefore(start) || date.isAfter(referenceDate)) {
+                continue;
+            }
+            String courseId = Parse.text(activity.courseId());
+            String provider = Parse.text(activity.provider());
+            String contentId = Parse.text(activity.contentId());
+            String key = courseId != null ? "course:" + courseId
+                : provider != null && contentId != null ? "content:" + activity.contentKey() : null;
+            BigDecimal progress = activity.progress();
+            if (key == null) {
+                missingIdentity++;
+                continue;
+            }
+            if (!(activity.completed() || activity.completionDate() != null)
+                && (progress == null || progress.signum() < 0 || progress.compareTo(BigDecimal.valueOf(100)) > 0)) {
+                missingProgress++;
+                continue;
+            }
+            latest.merge(key, activity, (first, second) -> {
+                int order = observationDate(first).compareTo(observationDate(second));
+                return order > 0 || (order == 0 && first.id() > second.id()) ? first : second;
+            });
+        }
+        BigDecimal total = BigDecimal.ZERO;
+        int completed = 0;
+        for (Activity activity : latest.values()) {
+            if (activity.completed() || activity.completionDate() != null) {
+                total = total.add(BigDecimal.valueOf(100));
+                completed++;
+            } else {
+                total = total.add(activity.progress());
+            }
+        }
+        int count = latest.size();
+        BigDecimal average = count == 0 ? null : total.divide(BigDecimal.valueOf(count), 2, RoundingMode.DOWN);
+        String suggestion = count > 0 && total.compareTo(BigDecimal.valueOf(80L * count)) >= 0 ? "APPROVE" : "REVIEW";
+        return new LearningRecommendation(suggestion, average, count, completed,
+            missingDate + missingIdentity + missingProgress, missingDate, missingIdentity, missingProgress, start, referenceDate);
+    }
+
+    private static LocalDate observationDate(Activity activity) {
+        LocalDate date = activity.activityDate();
+        LocalDate completion = activity.completionDate();
+        return date == null || (completion != null && completion.isAfter(date)) ? completion : date;
     }
 
     static LearningEvidence summarizeLearningHistory(List<Activity> activities) {

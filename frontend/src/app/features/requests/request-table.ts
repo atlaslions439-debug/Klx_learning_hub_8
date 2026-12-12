@@ -30,6 +30,19 @@ import { StatusBadge } from '../../shared/ui/status-badge';
               <td [attr.data-label]="'profile.col.item' | transloco">
                 {{ r.courseTitle ?? r.certificationName ?? r.courseId ?? r.certificationId }}
                 @if (r.justification) { <div class="muted small">{{ r.justification }}</div> }
+                @if (r.learningRecommendation; as recommendation) {
+                  <section class="learning-evidence" [attr.aria-label]="'requests.recommendationTitle' | transloco">
+                    <strong>{{ 'requests.recommendationTitle' | transloco }}</strong>
+                    <p><strong>{{ 'requests.recommendation' + recommendation.suggestion | transloco }}</strong></p>
+                    @if (recommendation.progressPercent !== null) {
+                      <p>{{ 'requests.recommendationProgress' | transloco: { progress: recommendation.progressPercent, count: recommendation.courses, completed: recommendation.completedCourses } }}</p>
+                    } @else {
+                      <p>{{ 'requests.recommendationProgressUnavailable' | transloco }}</p>
+                    }
+                    <p>{{ 'requests.recommendationPeriod' | transloco: { start: (recommendation.periodStart | day), end: (recommendation.periodEnd | day), count: recommendation.incompleteRecords, dates: recommendation.missingDateRecords, identity: recommendation.missingIdentityRecords, progress: recommendation.missingProgressRecords } }}</p>
+                    <p>{{ 'requests.recommendationNotice' | transloco }}</p>
+                  </section>
+                }
                 @if (r.learningEvidence; as evidence) {
                   <section class="learning-evidence" [attr.aria-label]="'requests.learningEvidenceTitle' | transloco">
                     <strong>{{ 'requests.learningEvidenceTitle' | transloco }}</strong>

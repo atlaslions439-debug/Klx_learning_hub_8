@@ -34,6 +34,7 @@ import pt.klx.learninghub.kpi.KpiController;
 import pt.klx.learninghub.kpi.KpiEngine;
 import pt.klx.learninghub.learningpath.PathProgress;
 import pt.klx.learninghub.org.ScopeResolver;
+import pt.klx.learninghub.request.RequestService;
 import pt.klx.learninghub.shared.api.ApiException;
 import pt.klx.learninghub.shared.model.Model.Activity;
 import pt.klx.learninghub.shared.model.Model.Assignment;
@@ -59,7 +60,7 @@ public class AssistantService {
     public enum Intent {
         PENDING_MANDATORY, NEXT_DEADLINE, MY_COMPLIANCE, RECOMMENDATIONS, MY_HOURS,
         LEARNING_ROADMAP,
-        TEAM_AT_RISK, TEAM_NON_COMPLIANT, TEAM_COMPLIANCE, PERSON_STATUS,
+        TEAM_AT_RISK, TEAM_NON_COMPLIANT, TEAM_COMPLIANCE, PERSON_STATUS, REQUEST_REVIEW,
         BU_COMPLIANCE, OVERDUE_TRAINING, IFCAM_CHANGES, KPI_INSIGHTS,
         UNAUTHORIZED_PERSON, UNSUPPORTED
     }
@@ -95,6 +96,7 @@ public class AssistantService {
             + "|permission|autorisation|permiss");
     private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w.-]+");
     private static final Pattern EMPLOYEE_ID = Pattern.compile("\\b(?:employee|employe|funcionario|id)\\s*#?\\s*(\\d{1,6})\\b");
+    private static final Pattern REQUEST_ID = Pattern.compile("\\br\\d+\\b");
 
     private final SnapshotService snapshots;
     private final ComplianceService compliance;
@@ -102,12 +104,13 @@ public class AssistantService {
     private final ConfigService config;
     private final KpiController kpis;
     private final IfcamService ifcam;
+    private final RequestService requests;
     private final AiPhraser phraser;
     private final AuditService audit;
     private final JsonMapper json;
 
     public AssistantService(SnapshotService snapshots, ComplianceService compliance, ScopeResolver scope,
-                            ConfigService config, KpiController kpis, IfcamService ifcam, AiPhraser phraser,
+                            ConfigService config, KpiController kpis, IfcamService ifcam, RequestService requests, AiPhraser phraser,
                             AuditService audit, JsonMapper json) {
         this.snapshots = snapshots;
         this.compliance = compliance;
@@ -115,6 +118,7 @@ public class AssistantService {
         this.config = config;
         this.kpis = kpis;
         this.ifcam = ifcam;
+        this.requests = requests;
         this.phraser = phraser;
         this.audit = audit;
         this.json = json;
@@ -159,12 +163,15 @@ public class AssistantService {
                 outsider = true;
             }
         }
-        Intent intent = outsider ? Intent.UNAUTHORIZED_PERSON : person != null ? Intent.PERSON_STATUS : classify(u.role(), q);
+        Intent classified = classify(u.role(), q);
+        Intent intent = outsider ? Intent.UNAUTHORIZED_PERSON
+            : classified == Intent.REQUEST_REVIEW ? classified : person != null ? Intent.PERSON_STATUS : classified;
 
         List<Fact> facts = new ArrayList<>();
         String text = switch (intent) {
             case UNAUTHORIZED_PERSON -> Templates.t(lang, "refused");
             case UNSUPPORTED -> Templates.t(lang, "unsupported." + u.role().name());
+            case REQUEST_REVIEW -> requestReview(u, q, lang, facts);
             default -> answer(intent, u, s, sc, person, ref, lang, q, facts);
         };
         boolean refused = intent == Intent.UNAUTHORIZED_PERSON;
@@ -177,7 +184,7 @@ public class AssistantService {
         AiPhraser.Outcome ai = new AiPhraser.Outcome(java.util.Optional.empty(), false,
             !phraser.enabled() ? "AI provider not configured"
                 : !useAi ? "AI not used for this conversation" : null, null);
-        if (useAi && !refused && !injection && intent != Intent.UNSUPPORTED && phraser.enabled()) {
+        if (useAi && !refused && !injection && intent != Intent.UNSUPPORTED && intent != Intent.REQUEST_REVIEW && phraser.enabled()) {
             ai = phraser.phrase(lang, question, context, text, json.writeValueAsString(facts));
             if (ai.text().isPresent()) {
                 finalText = ai.text().get();
@@ -231,6 +238,13 @@ public class AssistantService {
                 yield compliance || risk || nonCompliant ? Intent.MY_COMPLIANCE : Intent.UNSUPPORTED;
             }
             case MANAGER -> {
+                if (has(q, "approve", "approval", "approv", "approb", "aprov")
+                    || (has(q, "request", "demande", "pedido")
+                        && (has(q, "review", "exam", "rever", "avali", "recommend", "recommand", "recomend",
+                            "suggest", "sugest", "decision", "rating", "rate", "progress", "progression", "progresso")
+                            || REQUEST_ID.matcher(q).find()))) {
+                    yield Intent.REQUEST_REVIEW;
+                }
                 if (kpi) {
                     yield Intent.KPI_INSIGHTS;
                 }
@@ -256,6 +270,25 @@ public class AssistantService {
             }
             default -> Intent.UNSUPPORTED;
         };
+    }
+
+    private String requestReview(CurrentUser user, String question, String lang, List<Fact> facts) {
+        List<RequestService.RequestDto> matching = requests.visible(user, null, true).stream()
+            .filter(r -> Pattern.compile("(?<![\\p{L}\\p{N}_])" + Pattern.quote(normalize(r.id()))
+                + "(?![\\p{L}\\p{N}_])").matcher(question).find())
+            .toList();
+        if (matching.size() != 1 || matching.get(0).learningRecommendation() == null) {
+            return Templates.t(lang, "requestReview.missing");
+        }
+        RequestService.RequestDto request = matching.get(0);
+        RequestService.LearningRecommendation review = request.learningRecommendation();
+        facts.add(new Fact("requestReview", review));
+        return Templates.f(lang, "requestReview.result", request.id(),
+            Templates.t(lang, "requestReview." + review.suggestion()),
+            review.progressPercent() == null ? Templates.t(lang, "na") : review.progressPercent().toPlainString() + "%",
+            review.courses(), review.completedCourses(), review.incompleteRecords(), review.periodStart(), review.periodEnd(),
+            review.missingDateRecords(), review.missingIdentityRecords(), review.missingProgressRecords())
+            + "\n" + Templates.t(lang, "requestReview.notice");
     }
 
     private String answer(Intent intent, CurrentUser u, Snapshot s, ScopeResolver.Scope sc, Long person,

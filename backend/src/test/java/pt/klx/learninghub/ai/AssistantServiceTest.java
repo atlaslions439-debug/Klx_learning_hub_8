@@ -61,6 +61,13 @@ class AssistantServiceTest {
 
     @Test void manager_kpi() {
         assertEquals(KPI_INSIGHTS, AssistantService.classify(AppRole.MANAGER, "show kpi metrics"));
+        assertEquals(KPI_INSIGHTS, AssistantService.classify(AppRole.MANAGER, "show request kpi metrics"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"'should i approve request r1'", "'examiner la demande r1'", "'rever pedido r1'"})
+    void manager_request_review(String question) {
+        assertEquals(REQUEST_REVIEW, AssistantService.classify(AppRole.MANAGER, question));
     }
 
     @Test void training_bu_compliance() {
