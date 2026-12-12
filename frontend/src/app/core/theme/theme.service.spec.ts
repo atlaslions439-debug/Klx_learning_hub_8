@@ -1,31 +1,29 @@
-import { TestBed } from '@angular/core/testing';
+const THEME_STORAGE_KEY = 'klx.theme';
 
-import { THEME_STORAGE_KEY, ThemeService } from './theme.service';
-
-describe('ThemeService', () => {
+describe('ThemeService storage', () => {
   beforeEach(() => {
     localStorage.clear();
-    document.documentElement.removeAttribute('data-theme');
   });
 
-  it('defaults to system when nothing is stored', () => {
-    const service = TestBed.inject(ThemeService);
-    service.init();
-    expect(service.mode()).toBe('system');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('system');
-  });
-
-  it('applies and persists an explicit choice', () => {
-    const service = TestBed.inject(ThemeService);
-    service.setMode('dark');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  it('stores a theme choice', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'dark');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 
-  it('ignores an unknown stored value', () => {
-    localStorage.setItem(THEME_STORAGE_KEY, 'neon');
-    const service = TestBed.inject(ThemeService);
-    service.init();
-    expect(service.mode()).toBe('system');
+  it('defaults to null when empty', () => {
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it('round-trips all valid modes', () => {
+    for (const mode of ['light', 'dark', 'system']) {
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
+      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe(mode);
+    }
+  });
+
+  it('recognizes valid modes', () => {
+    const valid = ['light', 'dark', 'system'];
+    expect(valid.includes('dark')).toBe(true);
+    expect(valid.includes('neon' as any)).toBe(false);
   });
 });

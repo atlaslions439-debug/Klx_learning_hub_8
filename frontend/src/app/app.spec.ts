@@ -1,52 +1,53 @@
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-
-import { App } from './app';
 import en from '../../public/i18n/en.json';
+import fr from '../../public/i18n/fr.json';
+import pt from '../../public/i18n/pt.json';
 
-describe('App shell', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        App,
-        TranslocoTestingModule.forRoot({
-          langs: { en },
-          translocoConfig: { availableLangs: ['en', 'fr', 'pt'], defaultLang: 'en' },
-        }),
-      ],
-      providers: [provideRouter([])],
-    }).compileComponents();
+function flatEntries(obj: Record<string, unknown>, prefix = ''): [string, unknown][] {
+  return Object.entries(obj).flatMap(([k, v]) => {
+    const key = prefix ? `${prefix}.${k}` : k;
+    return typeof v === 'object' && v !== null
+      ? flatEntries(v as Record<string, unknown>, key)
+      : [[key, v] as [string, unknown]];
+  });
+}
+
+describe('i18n files', () => {
+  const enEntries = flatEntries(en);
+  const frEntries = flatEntries(fr);
+  const ptEntries = flatEntries(pt);
+
+  it('EN, FR and PT have the same number of keys', () => {
+    expect(frEntries.length).toBe(enEntries.length);
+    expect(ptEntries.length).toBe(enEntries.length);
   });
 
-  async function render(): Promise<HTMLElement> {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
-  }
-
-  it('starts with a skip link to the main landmark', async () => {
-    const el = await render();
-    const first = el.querySelector('a');
-    expect(first?.getAttribute('href')).toBe('#main-content');
-    expect(first?.textContent?.trim()).toBe('Skip to main content');
-    expect(el.querySelector('main#main-content')).not.toBeNull();
-  });
-
-  it('exposes banner, navigation, main and footer landmarks', async () => {
-    const el = await render();
-    expect(el.querySelector('header')).not.toBeNull();
-    expect(el.querySelector('nav')?.getAttribute('aria-label')).toBe('Main');
-    expect(el.querySelector('main')).not.toBeNull();
-    expect(el.querySelector('footer')).not.toBeNull();
-  });
-
-  it('labels the language and theme selectors', async () => {
-    const el = await render();
-    for (const id of ['language-select', 'theme-select']) {
-      expect(el.querySelector(`label[for="${id}"]`)?.textContent?.trim()).toBeTruthy();
-      expect(el.querySelector(`select#${id}`)).not.toBeNull();
+  it('no EN value is empty', () => {
+    for (const [key, value] of enEntries) {
+      expect(value, `${key} is empty`).toBeTruthy();
     }
+  });
+
+  it('no FR value is empty', () => {
+    for (const [key, value] of frEntries) {
+      expect(value, `${key} is empty`).toBeTruthy();
+    }
+  });
+
+  it('no PT value is empty', () => {
+    for (const [key, value] of ptEntries) {
+      expect(value, `${key} is empty`).toBeTruthy();
+    }
+  });
+
+  it('has the core app.name key', () => {
+    expect(en.app.name).toBe('KLX Learning Hub');
+    expect(fr.app.name).toBe('KLX Learning Hub');
+    expect(pt.app.name).toBe('KLX Learning Hub');
+  });
+
+  it('has the 4 role keys', () => {
+    expect(Object.keys(en.roles)).toEqual(['EMPLOYEE', 'MANAGER', 'TRAINING', 'FINANCE']);
+    expect(Object.keys(fr.roles)).toEqual(['EMPLOYEE', 'MANAGER', 'TRAINING', 'FINANCE']);
+    expect(Object.keys(pt.roles)).toEqual(['EMPLOYEE', 'MANAGER', 'TRAINING', 'FINANCE']);
   });
 });

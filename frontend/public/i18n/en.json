@@ -1,26 +1,285 @@
 {
-  "app": {
-    "name": "KLX Learning Hub"
-  },
-  "home": {
-    "intro": "Training management, compliance and learning insights for KLX Portugal."
-  },
+  "app": { "name": "KLX Learning Hub" },
+  "home": { "intro": "Training management, compliance and learning insights for KLX Portugal." },
   "shell": {
     "skipToContent": "Skip to main content",
     "footer": "KLX Learning Hub · Hackathon KLX 2026",
-    "nav": {
-      "label": "Main",
-      "signInHint": "Sign in to see the sections available to your role."
-    },
-    "language": {
-      "label": "Language",
-      "changed": "Language changed to {{language}}"
-    },
-    "theme": {
-      "label": "Theme",
-      "light": "Light",
-      "dark": "Dark",
-      "system": "System"
+    "signOut": "Sign out",
+    "nav": { "label": "Main", "signInHint": "Sign in to see the sections available to your role." },
+    "language": { "label": "Language", "changed": "Language changed to {{language}}" },
+    "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" }
+  },
+  "nav": {
+    "myLearning": "My learning", "myTeam": "My team", "company": "Company",
+    "catalogue": "Catalogue", "myRequests": "My requests", "certifications": "Certifications",
+    "paths": "Paths", "approvals": "Approvals", "assignments": "Assignments",
+    "kpis": "KPIs", "imports": "Imports", "ifcam": "IFCAM", "settings": "Settings",
+    "audit": "Audit", "assistant": "Copilot"
+  },
+  "roles": {
+    "EMPLOYEE": "Employee", "MANAGER": "Manager", "TRAINING": "Training", "FINANCE": "Finance"
+  },
+  "status": {
+    "COMPLIANT": "Compliant", "AT_RISK": "At risk", "NON_COMPLIANT": "Non-compliant",
+    "UNRESOLVED": "Unresolved", "NOT_APPLICABLE": "N/A", "INACTIVE": "Inactive",
+    "PENDING": "Pending", "APPROVED": "Approved", "REJECTED": "Rejected",
+    "VALIDATED": "Validated", "COMPLETED": "Completed", "IN_PROGRESS": "In progress",
+    "NOT_STARTED": "Not started", "NOT_COMPLETED": "Not completed",
+    "Active": "Active", "Inactive": "Inactive", "Unknown": "Unknown"
+  },
+  "common": {
+    "status": "Status", "count": "Count", "chartView": "Chart view", "tableView": "Table view",
+    "noData": "No data available", "all": "All", "search": "Search", "results": "{{count}} results",
+    "range": "{{from}}–{{to}} of {{total}}", "previous": "Previous", "next": "Next",
+    "none": "None", "yes": "Yes", "no": "No", "na": "N/A", "unavailable": "—",
+    "loading": "Loading…", "loadError": "Failed to load data.", "retry": "Retry",
+    "save": "Save", "saved": "Saved.", "cancel": "Cancel", "edit": "Edit",
+    "dismiss": "Dismiss", "apply": "Apply", "actions": "Actions", "name": "Name",
+    "noResults": "No results match the filters.", "showMore": "Show more",
+    "showAll": "Show all", "newTab": "opens in a new tab"
+  },
+  "context": {
+    "label": "Session context", "referenceDate": "Reference date",
+    "scope": { "label": "Scope", "self": "Own data", "team": "Direct reports", "company": "All employees", "finance": "Financial data" },
+    "role": "Role"
+  },
+  "session": {
+    "expiring": "Your session expires in {{minutes}} min.", "extended": "Session extended.",
+    "extend": "Extend"
+  },
+  "notifications": {
+    "bellLabel": "Notifications ({{count}} unread)", "title": "Notifications",
+    "subtitle": "All alerts, reminders and status changes.",
+    "readAll": "Mark all as read", "markRead": "Mark as read",
+    "allRead": "All notifications marked as read.", "empty": "No notifications.",
+    "type": {
+      "ASSIGNMENT_MANDATORY": "Mandatory assignment", "RECOMMENDATION": "Recommendation",
+      "COMPLIANCE_AT_RISK": "At-risk alert", "COMPLIANCE_NON_COMPLIANT": "Non-compliant alert",
+      "APPROVAL_PENDING": "Approval needed", "REQUEST_APPROVED": "Request approved",
+      "REQUEST_REJECTED": "Request rejected", "REMINDER": "Reminder"
     }
+  },
+  "login": {
+    "title": "Sign in", "intro": "Demo sessions — no password required.",
+    "expired": "Session expired — please sign in again.",
+    "demoTitle": "Quick access", "demoNote": "Pick a role to explore the platform.",
+    "roleDesc": {
+      "EMPLOYEE": "View obligations, enrol, register certifications.",
+      "MANAGER": "Review your team, remind, recommend.",
+      "TRAINING": "Company-wide compliance, catalogue, imports, IFCAM.",
+      "FINANCE": "Paid request approvals and financial reports."
+    },
+    "otherTitle": "Other account", "email": "Email", "role": "Role", "submit": "Sign in"
+  },
+  "validation": { "email": "Enter a valid email.", "required": "This field is required.", "invalidField": "Invalid value." },
+  "errors": {
+    "forbidden": "You do not have access to this page.",
+    "goHome": "Go to home",
+    "error.forbidden": "Access denied.",
+    "error.network": "Network error — check your connection.",
+    "error.unexpected": "Something went wrong.",
+    "error.not_found": "Not found.",
+    "error.conflict": "Conflict — the item was modified. Refresh and try again.",
+    "course.inactive": "This course is inactive.",
+    "course.not_found": "Course not found.",
+    "request.already_decided": "This request has already been decided.",
+    "request.not_at_stage": "It is not your turn to decide on this request.",
+    "certification.not_found": "Certification not found.",
+    "certification.not_own": "You can only act on your own certifications.",
+    "certification.not_pending": "Only pending certifications can be validated.",
+    "assignment.already_exists": "This assignment already exists.",
+    "scope.denied": "You cannot access data outside your scope."
+  },
+  "me": { "title": "My learning", "subtitle": "Your compliance status, obligations and training history." },
+  "people": { "subtitle": "Individual learning profile" },
+  "profile": {
+    "statusTitle": "Compliance overview", "bu": "Business unit", "category": "Category",
+    "jobTitle": "Job title", "manager": "Manager", "targetGroup": "Target group",
+    "unresolved": "Eligibility could not be determined",
+    "notApplicable": "No mandatory training applies to this employee.",
+    "nextDeadline": "Next deadline", "daysLeft": "{{days}} days left",
+    "sections": "Profile sections",
+    "tab": {
+      "obligations": "Obligations", "recommendations": "Recommendations",
+      "certifications": "Certifications", "platforms": "Platforms",
+      "paths": "Learning paths", "requests": "Requests", "history": "History"
+    },
+    "noObligations": "No obligations.", "obligationsCaption": "Mandatory training obligations",
+    "col": {
+      "item": "Item", "source": "Source", "target": "Target date", "state": "State",
+      "training": "Training", "evidence": "Evidence", "assigned": "Assigned",
+      "status": "Status", "provider": "Provider", "association": "Association",
+      "entitlement": "Entitlement", "renewal": "Renewal", "activityDate": "Activity date",
+      "completion": "Completion", "hours": "Hours", "sourceRow": "Source"
+    },
+    "certification": "Cert", "window": "{{days}}-day window",
+    "recommendations": "Recommendations", "recommendationsNote": "Courses recommended by your manager or accepted from the catalogue.",
+    "enrolments": "Self-enrolments",
+    "acceptAll": "Accept all", "accept": "Accept", "accepted": "{{count}} accepted.",
+    "platformsNote": "Platform access is derived from learning data and entitlement fixtures.",
+    "associated": "Associated ({{rows}} rows)", "notAssociated": "Not associated",
+    "unknown": "Unknown",
+    "historyNote": "{{count}} learning activities on record.",
+    "nextDeadline": "Next deadline"
+  },
+  "team": {
+    "title": "My team", "subtitle": "Compliance status of your direct reports.",
+    "active": "Active", "compositionCaption": "Status of {{total}} team members",
+    "members": "Team members", "atRisk": "At risk", "overdue": "Overdue",
+    "remind": "Remind", "reminded": "Reminder sent to {{name}} ({{count}} pending)."
+  },
+  "company": {
+    "title": "Company", "subtitle": "Organisation-wide compliance overview.",
+    "active": "Active employees", "compositionCaption": "Status of {{total}} employees",
+    "unresolvedNote": "Eligibility could not be determined for these employees.",
+    "byBu": "Compliance by business unit", "byBuCaption": "Employee compliance rate per BU",
+    "byTraining": "Compliance by training", "trainingRateNote": "Rate of concerned employees who have completed each mandatory course.",
+    "compliantOfConcerned": "Compliant / concerned", "people": "Employees",
+    "internal": "Internal", "external": "External"
+  },
+  "compliance": {
+    "employeeRate": "Employee compliance", "obligationRate": "Obligation compliance",
+    "trainingRate": "Training rate", "composition": "Status composition",
+    "concerned": "concerned"
+  },
+  "catalogue": {
+    "title": "Training catalogue", "subtitle": "Browse, enrol or request courses.",
+    "course": "Course", "category": "Category", "provider": "Provider",
+    "duration": "Duration (h)", "cost": "Cost (€)", "costEur": "Cost (EUR)",
+    "description": "Description", "url": "External URL",
+    "free": "Free", "paid": "Paid", "active": "Active", "inactive": "Inactive",
+    "open": "Open", "enrol": "Enrol", "request": "Request", "recommend": "Recommend",
+    "create": "New course", "editTitle": "Edit course", "deactivate": "Deactivate",
+    "deactivateTitle": "Deactivate {{title}}?",
+    "deactivateConsequence": "{{count}} open mandatory obligations will remain but no new assignments can be made.",
+    "activate": "Activate", "activeRule": "New courses start active.",
+    "requestTitle": "Request {{title}}",
+    "recommendTitle": "Recommend {{title}}",
+    "enrolled": "Enrolled in {{title}}.",
+    "recommended": "{{count}} recommendation(s) created.",
+    "deactivated": "Course deactivated.", "activated": "Course activated."
+  },
+  "requests": {
+    "id": "ID", "cost": "Cost (€)", "state": "State", "trail": "Decision trail",
+    "next": "Next approver", "mineTitle": "My requests",
+    "mineSubtitle": "Training and certification requests you have submitted.",
+    "new": "New request", "submit": "Submit",
+    "submitted": "Request submitted.",
+    "justification": "Justification", "sequenceNote": "Approval order: Manager → Training → Finance (paid only).",
+    "approve": "Approve", "reject": "Reject", "paid": "Paid",
+    "implemented": "Implemented",
+    "waitingFor": "Waiting for {{role}}",
+    "decision": { "APPROVED": "Approved", "REJECTED": "Rejected" }
+  },
+  "approvals": {
+    "title": "Approvals", "pending": "Pending",
+    "subtitle": {
+      "MANAGER": "Requests from your direct reports waiting for your decision.",
+      "TRAINING": "Training requests at the Training approval stage.",
+      "FINANCE": "Paid requests at the Finance approval stage."
+    },
+    "visible": "All visible requests", "comment": "Comment (optional)",
+    "confirmApprove": "Approve {{id}}?", "confirmReject": "Reject {{id}}?",
+    "rejectNote": "A rejected request cannot be re-opened.",
+    "decided": "{{id}} is now {{state}}."
+  },
+  "cert": {
+    "title": "Certifications",
+    "subtitleEmployee": "Register your professional certifications.",
+    "subtitleTraining": "Review and validate employee certifications.",
+    "register": "Register certification", "registerSubmit": "Register",
+    "name": "Name", "issuer": "Issuer", "obtained": "Obtained", "expiry": "Expiry",
+    "validation": "Validation", "relevant": "Role-relevant", "renewal": "Renewal",
+    "cost": "Cost", "evidence": "Evidence reference", "evidenceHint": "URL or document reference.",
+    "costHint": "If > 0, a training request will be submitted automatically.",
+    "renews": "Renews certification", "replaces": "Replaces {{id}}",
+    "replacedBy": "Replaced by {{id}}", "relevantYes": "Relevant", "relevantNo": "Not relevant",
+    "registered": "Certification registered.", "registeredPaid": "Certification registered — a training request was auto-submitted.",
+    "validate": "Validate", "validated": "{{id}} validated.", "rejected": "{{id}} rejected.",
+    "queue": "Validation queue", "mine": "My certifications"
+  },
+  "assignments": {
+    "title": "Assignments",
+    "subtitle": {
+      "MANAGER": "Assign mandatory training to your direct reports or recommend courses.",
+      "TRAINING": "Assign mandatory training across the organisation."
+    },
+    "mandatory": "Mandatory assignment", "targetDate": "Target date",
+    "scope": "Target scope", "team": "Team", "role": "Job role",
+    "employeeIds": "Employee IDs", "idsHint": "Comma-separated IDs. Leave empty to use BU/team/role filters.",
+    "assign": "Assign", "assigned": "{{created}} assigned, {{skipped}} already existed.",
+    "result": "Created: {{created}}, skipped: {{skippedExisting}}.",
+    "selectPeople": "Select employees", "recommend": "Recommend",
+    "status": { "OPEN": "Open", "ACCEPTED": "Accepted", "COMPLETED": "Completed" }
+  },
+  "paths": {
+    "title": "Learning paths", "subtitle": "Structured training sequences with progress tracking.",
+    "modules": "{{count}} modules ({{mandatory}} mandatory)",
+    "moduleList": "Modules", "module": "Module", "mandatory": "Mandatory",
+    "progress": "Progress", "progressText": "{{done}} of {{total}} mandatory",
+    "assignedProgress": "Assigned progress", "showProgress": "Show progress",
+    "optional": "Optional", "evidence": "Evidence", "none": "No learning paths defined."
+  },
+  "imports": {
+    "title": "Data imports", "subtitle": "Upload provider learning data (CSV or XLSX, max 20 MB).",
+    "upload": "Upload file", "file": "File", "fileHint": "CSV or XLSX from a learning provider.",
+    "import": "Import", "imported": "Import complete.",
+    "result": "Created: {{created}}, duplicates: {{duplicates}}, unresolved: {{unresolved}}, rejected: {{rejected}}, missing hours: {{missing}}.",
+    "batches": "Import history", "provider": "Provider", "fileName": "File name",
+    "importedAt": "Imported at", "read": "Read", "new": "New", "duplicate": "Duplicate",
+    "unresolved": "Unresolved", "noBatches": "No imports yet.",
+    "diagnostics": "Diagnostics summary", "sourceFile": "Source file",
+    "severity": "Severity", "code": "Code"
+  },
+  "ifcam": {
+    "title": "IFCAM directory sync", "subtitle": "Generate the IFCAM directory and review change reports.",
+    "run": "Run sync", "runComplete": "IFCAM sync complete.",
+    "runLabel": "Run #{{id}}", "exceptions": "Show exceptions",
+    "downloadDirectory": "Download directory", "downloadReport": "Download change report",
+    "exceptionsCaption": "{{count}} exceptions", "externalId": "External ID",
+    "code": "Code", "detail": "Detail", "noRuns": "No IFCAM runs yet."
+  },
+  "settings": {
+    "title": "Settings", "subtitle": "Platform configuration and approver management.",
+    "config": "Configuration parameters", "key": "Key", "value": "Value", "default": "Default",
+    "restore": "Restore defaults", "restored": "Defaults restored.",
+    "approvers": "Approval actors", "approversNote": "One actor per approval stage (Training and Finance).",
+    "role": "Role", "email": "Email", "employeeId": "Employee ID", "setApprover": "Set approver"
+  },
+  "audit": {
+    "title": "Audit trail", "subtitle": "Every significant action is logged and scoped to your role.",
+    "action": "Action", "entityType": "Entity type", "entity": "Entity",
+    "when": "When", "actor": "Actor", "details": "Details", "subject": "Subject",
+    "limit": "Limit",
+    "exportCompliance": "Export compliance CSV", "exportLearning": "Export learning CSV"
+  },
+  "kpi": {
+    "title": "Key performance indicators", "subtitle": "Training activity, compliance and coverage metrics.",
+    "employeeId": "Employee ID", "from": "From", "to": "To",
+    "basis": "Interval {{from}} – {{to}}, scope: {{scope}}, reference: {{ref}}.",
+    "scope": { "COMPANY": "Company", "TEAM": "Team", "SELF": "Self" },
+    "active": "Active employees", "requests": "Training requests", "approved": "Approved",
+    "implementation": "Implementation rate", "implementedNote": "implemented / approved",
+    "distinctCourses": "Distinct courses", "participations": "Participations",
+    "totalHours": "Total hours", "observedNote": "Only observed records with hours.",
+    "averageHours": "Average hours / employee", "averageNote": "Total hours ÷ {{count}} active",
+    "trainingStatus": "Training status", "coverage": "Data coverage",
+    "coverageNote": "Date range and row count per provider source file.",
+    "rows": "Rows", "hoursRecords": "With hours: {{with}}, missing: {{without}}, undated: {{undated}}.",
+    "insights": "AI insights", "insightsNote": "Ask the copilot about these KPIs."
+  },
+  "assistant": {
+    "title": "Learning copilot", "subtitle": "Ask questions about compliance, training and your data.",
+    "disclaimer": "Answers are based on current data. AI-generated answers are clearly labelled and verified against the facts.",
+    "conversation": "Conversation", "you": "You",
+    "question": "Your question", "hint": "Max 1 000 characters. Enter to send, Shift+Enter for a new line.",
+    "ask": "Ask", "thinking": "Thinking…", "answerReady": "Answer ready.",
+    "suggestions": "Suggested questions",
+    "refused": "Refused", "aiGenerated": "AI-generated", "ruleBased": "Rule-based",
+    "scope": { "SELF": "Own data", "TEAM": "Team", "COMPANY": "Company" },
+    "injectionFlag": "⚠ Unusual input detected — the answer uses only verified data.",
+    "aiFallback": "The AI rephrasing was not used", "noAiConfigured": "No AI model configured — using rule-based answers.",
+    "verifiedFigures": "Verified figures ({{count}})", "fact": "Fact", "value": "Value",
+    "kpiQuestion": "What are the key insights from these KPIs?"
   }
 }

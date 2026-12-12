@@ -1,26 +1,285 @@
 {
-  "app": {
-    "name": "KLX Learning Hub"
-  },
-  "home": {
-    "intro": "Gestão de formação, conformidade e análise de aprendizagem para a KLX Portugal."
-  },
+  "app": { "name": "KLX Learning Hub" },
+  "home": { "intro": "Gestão de formação, conformidade e análises de aprendizagem para KLX Portugal." },
   "shell": {
-    "skipToContent": "Saltar para o conteúdo principal",
+    "skipToContent": "Ir para o conteúdo principal",
     "footer": "KLX Learning Hub · Hackathon KLX 2026",
-    "nav": {
-      "label": "Principal",
-      "signInHint": "Inicie sessão para ver as secções disponíveis para a sua função."
-    },
-    "language": {
-      "label": "Idioma",
-      "changed": "Idioma alterado para {{language}}"
-    },
-    "theme": {
-      "label": "Tema",
-      "light": "Claro",
-      "dark": "Escuro",
-      "system": "Sistema"
+    "signOut": "Sair",
+    "nav": { "label": "Principal", "signInHint": "Inicie sessão para ver as secções disponíveis para o seu perfil." },
+    "language": { "label": "Idioma", "changed": "Idioma alterado para {{language}}" },
+    "theme": { "label": "Tema", "light": "Claro", "dark": "Escuro", "system": "Sistema" }
+  },
+  "nav": {
+    "myLearning": "A minha formação", "myTeam": "A minha equipa", "company": "Empresa",
+    "catalogue": "Catálogo", "myRequests": "Os meus pedidos", "certifications": "Certificações",
+    "paths": "Percursos", "approvals": "Aprovações", "assignments": "Atribuições",
+    "kpis": "KPIs", "imports": "Importações", "ifcam": "IFCAM", "settings": "Definições",
+    "audit": "Auditoria", "assistant": "Copiloto"
+  },
+  "roles": {
+    "EMPLOYEE": "Colaborador", "MANAGER": "Gestor", "TRAINING": "Formação", "FINANCE": "Finanças"
+  },
+  "status": {
+    "COMPLIANT": "Conforme", "AT_RISK": "Em risco", "NON_COMPLIANT": "Não conforme",
+    "UNRESOLVED": "Não resolvido", "NOT_APPLICABLE": "N/A", "INACTIVE": "Inativo",
+    "PENDING": "Pendente", "APPROVED": "Aprovado", "REJECTED": "Rejeitado",
+    "VALIDATED": "Validado", "COMPLETED": "Concluído", "IN_PROGRESS": "Em curso",
+    "NOT_STARTED": "Não iniciado", "NOT_COMPLETED": "Não concluído",
+    "Active": "Ativo", "Inactive": "Inativo", "Unknown": "Desconhecido"
+  },
+  "common": {
+    "status": "Estado", "count": "Contagem", "chartView": "Vista gráfica", "tableView": "Vista tabela",
+    "noData": "Sem dados disponíveis", "all": "Todos", "search": "Pesquisar", "results": "{{count}} resultados",
+    "range": "{{from}}–{{to}} de {{total}}", "previous": "Anterior", "next": "Seguinte",
+    "none": "Nenhum", "yes": "Sim", "no": "Não", "na": "N/A", "unavailable": "—",
+    "loading": "A carregar…", "loadError": "Falha ao carregar dados.", "retry": "Tentar novamente",
+    "save": "Guardar", "saved": "Guardado.", "cancel": "Cancelar", "edit": "Editar",
+    "dismiss": "Fechar", "apply": "Aplicar", "actions": "Ações", "name": "Nome",
+    "noResults": "Nenhum resultado corresponde aos filtros.", "showMore": "Mostrar mais",
+    "showAll": "Mostrar tudo", "newTab": "abre num novo separador"
+  },
+  "context": {
+    "label": "Contexto da sessão", "referenceDate": "Data de referência",
+    "scope": { "label": "Âmbito", "self": "Dados próprios", "team": "Colaboradores diretos", "company": "Todos os colaboradores", "finance": "Dados financeiros" },
+    "role": "Perfil"
+  },
+  "session": {
+    "expiring": "A sua sessão expira em {{minutes}} min.", "extended": "Sessão prolongada.",
+    "extend": "Prolongar"
+  },
+  "notifications": {
+    "bellLabel": "Notificações ({{count}} não lidas)", "title": "Notificações",
+    "subtitle": "Alertas, lembretes e alterações de estado.",
+    "readAll": "Marcar tudo como lido", "markRead": "Marcar como lido",
+    "allRead": "Todas as notificações marcadas como lidas.", "empty": "Sem notificações.",
+    "type": {
+      "ASSIGNMENT_MANDATORY": "Atribuição obrigatória", "RECOMMENDATION": "Recomendação",
+      "COMPLIANCE_AT_RISK": "Alerta de risco", "COMPLIANCE_NON_COMPLIANT": "Alerta não conforme",
+      "APPROVAL_PENDING": "Aprovação necessária", "REQUEST_APPROVED": "Pedido aprovado",
+      "REQUEST_REJECTED": "Pedido rejeitado", "REMINDER": "Lembrete"
     }
+  },
+  "login": {
+    "title": "Iniciar sessão", "intro": "Sessões de demonstração — sem palavra-passe.",
+    "expired": "Sessão expirada — inicie sessão novamente.",
+    "demoTitle": "Acesso rápido", "demoNote": "Escolha um perfil para explorar a plataforma.",
+    "roleDesc": {
+      "EMPLOYEE": "Ver obrigações, inscrever-se, registar certificações.",
+      "MANAGER": "Consultar a equipa, lembrar, recomendar.",
+      "TRAINING": "Conformidade global, catálogo, importações, IFCAM.",
+      "FINANCE": "Aprovação de pedidos pagos e relatórios financeiros."
+    },
+    "otherTitle": "Outra conta", "email": "Email", "role": "Perfil", "submit": "Entrar"
+  },
+  "validation": { "email": "Introduza um email válido.", "required": "Este campo é obrigatório.", "invalidField": "Valor inválido." },
+  "errors": {
+    "forbidden": "Não tem acesso a esta página.",
+    "goHome": "Voltar ao início",
+    "error.forbidden": "Acesso negado.",
+    "error.network": "Erro de rede — verifique a sua ligação.",
+    "error.unexpected": "Ocorreu um erro.",
+    "error.not_found": "Não encontrado.",
+    "error.conflict": "Conflito — o item foi modificado. Atualize e tente novamente.",
+    "course.inactive": "Este curso está inativo.",
+    "course.not_found": "Curso não encontrado.",
+    "request.already_decided": "Este pedido já foi decidido.",
+    "request.not_at_stage": "Não é a sua vez de decidir sobre este pedido.",
+    "certification.not_found": "Certificação não encontrada.",
+    "certification.not_own": "Só pode agir sobre as suas próprias certificações.",
+    "certification.not_pending": "Apenas certificações pendentes podem ser validadas.",
+    "assignment.already_exists": "Esta atribuição já existe.",
+    "scope.denied": "Não pode aceder a dados fora do seu âmbito."
+  },
+  "me": { "title": "A minha formação", "subtitle": "O seu estado de conformidade, obrigações e histórico." },
+  "people": { "subtitle": "Perfil de aprendizagem individual" },
+  "profile": {
+    "statusTitle": "Visão geral da conformidade", "bu": "Unidade de negócio", "category": "Categoria",
+    "jobTitle": "Cargo", "manager": "Gestor", "targetGroup": "Grupo alvo",
+    "unresolved": "A elegibilidade não pôde ser determinada",
+    "notApplicable": "Nenhuma formação obrigatória se aplica a este colaborador.",
+    "nextDeadline": "Próximo prazo", "daysLeft": "{{days}} dias restantes",
+    "sections": "Secções do perfil",
+    "tab": {
+      "obligations": "Obrigações", "recommendations": "Recomendações",
+      "certifications": "Certificações", "platforms": "Plataformas",
+      "paths": "Percursos", "requests": "Pedidos", "history": "Histórico"
+    },
+    "noObligations": "Sem obrigações.", "obligationsCaption": "Obrigações de formação",
+    "col": {
+      "item": "Item", "source": "Fonte", "target": "Data limite", "state": "Estado",
+      "training": "Formação", "evidence": "Evidência", "assigned": "Atribuído",
+      "status": "Estado", "provider": "Fornecedor", "association": "Associação",
+      "entitlement": "Direito", "renewal": "Renovação", "activityDate": "Data da atividade",
+      "completion": "Conclusão", "hours": "Horas", "sourceRow": "Fonte"
+    },
+    "certification": "Cert", "window": "Janela de {{days}} dias",
+    "recommendations": "Recomendações", "recommendationsNote": "Cursos recomendados pelo seu gestor ou aceites do catálogo.",
+    "enrolments": "Auto-inscrições",
+    "acceptAll": "Aceitar tudo", "accept": "Aceitar", "accepted": "{{count}} aceite(s).",
+    "platformsNote": "O acesso às plataformas é derivado dos dados de aprendizagem e dos direitos.",
+    "associated": "Associado ({{rows}} linhas)", "notAssociated": "Não associado",
+    "unknown": "Desconhecido",
+    "historyNote": "{{count}} atividades de aprendizagem registadas.",
+    "nextDeadline": "Próximo prazo"
+  },
+  "team": {
+    "title": "A minha equipa", "subtitle": "Estado de conformidade dos seus colaboradores diretos.",
+    "active": "Ativos", "compositionCaption": "Estado dos {{total}} membros",
+    "members": "Membros da equipa", "atRisk": "Em risco", "overdue": "Atrasados",
+    "remind": "Lembrar", "reminded": "Lembrete enviado a {{name}} ({{count}} pendentes)."
+  },
+  "company": {
+    "title": "Empresa", "subtitle": "Visão geral da conformidade organizacional.",
+    "active": "Colaboradores ativos", "compositionCaption": "Estado dos {{total}} colaboradores",
+    "unresolvedNote": "A elegibilidade não pôde ser determinada para estes colaboradores.",
+    "byBu": "Conformidade por unidade", "byBuCaption": "Taxa de conformidade por unidade",
+    "byTraining": "Conformidade por formação", "trainingRateNote": "Taxa dos colaboradores abrangidos que concluíram cada formação obrigatória.",
+    "compliantOfConcerned": "Conformes / abrangidos", "people": "Colaboradores",
+    "internal": "Interno", "external": "Externo"
+  },
+  "compliance": {
+    "employeeRate": "Conformidade colaboradores", "obligationRate": "Conformidade obrigações",
+    "trainingRate": "Taxa de formação", "composition": "Composição dos estados",
+    "concerned": "abrangidos"
+  },
+  "catalogue": {
+    "title": "Catálogo de formação", "subtitle": "Consultar, inscrever-se ou solicitar cursos.",
+    "course": "Curso", "category": "Categoria", "provider": "Fornecedor",
+    "duration": "Duração (h)", "cost": "Custo (€)", "costEur": "Custo (EUR)",
+    "description": "Descrição", "url": "URL externo",
+    "free": "Gratuito", "paid": "Pago", "active": "Ativo", "inactive": "Inativo",
+    "open": "Abrir", "enrol": "Inscrever", "request": "Solicitar", "recommend": "Recomendar",
+    "create": "Novo curso", "editTitle": "Editar curso", "deactivate": "Desativar",
+    "deactivateTitle": "Desativar {{title}}?",
+    "deactivateConsequence": "{{count}} obrigações abertas permanecerão mas não será possível criar novas atribuições.",
+    "activate": "Ativar", "activeRule": "Os novos cursos começam ativos.",
+    "requestTitle": "Solicitar {{title}}",
+    "recommendTitle": "Recomendar {{title}}",
+    "enrolled": "Inscrito em {{title}}.",
+    "recommended": "{{count}} recomendação(ões) criada(s).",
+    "deactivated": "Curso desativado.", "activated": "Curso ativado."
+  },
+  "requests": {
+    "id": "ID", "cost": "Custo (€)", "state": "Estado", "trail": "Registo de decisões",
+    "next": "Próximo aprovador", "mineTitle": "Os meus pedidos",
+    "mineSubtitle": "Pedidos de formação e certificação que submeteu.",
+    "new": "Novo pedido", "submit": "Submeter",
+    "submitted": "Pedido submetido.",
+    "justification": "Justificação", "sequenceNote": "Ordem de aprovação: Gestor → Formação → Finanças (apenas pagos).",
+    "approve": "Aprovar", "reject": "Rejeitar", "paid": "Pago",
+    "implemented": "Implementado",
+    "waitingFor": "A aguardar {{role}}",
+    "decision": { "APPROVED": "Aprovado", "REJECTED": "Rejeitado" }
+  },
+  "approvals": {
+    "title": "Aprovações", "pending": "Pendentes",
+    "subtitle": {
+      "MANAGER": "Pedidos dos seus colaboradores a aguardar a sua decisão.",
+      "TRAINING": "Pedidos na fase de aprovação da Formação.",
+      "FINANCE": "Pedidos pagos na fase de Finanças."
+    },
+    "visible": "Todos os pedidos visíveis", "comment": "Comentário (opcional)",
+    "confirmApprove": "Aprovar {{id}}?", "confirmReject": "Rejeitar {{id}}?",
+    "rejectNote": "Um pedido rejeitado não pode ser reaberto.",
+    "decided": "{{id}} está agora {{state}}."
+  },
+  "cert": {
+    "title": "Certificações",
+    "subtitleEmployee": "Registe as suas certificações profissionais.",
+    "subtitleTraining": "Reveja e valide as certificações dos colaboradores.",
+    "register": "Registar certificação", "registerSubmit": "Registar",
+    "name": "Nome", "issuer": "Emissor", "obtained": "Obtido em", "expiry": "Validade",
+    "validation": "Validação", "relevant": "Relevante para o cargo", "renewal": "Renovação",
+    "cost": "Custo", "evidence": "Referência de evidência", "evidenceHint": "URL ou referência de documento.",
+    "costHint": "Se > 0, um pedido de formação será submetido automaticamente.",
+    "renews": "Renova a certificação", "replaces": "Substitui {{id}}",
+    "replacedBy": "Substituído por {{id}}", "relevantYes": "Relevante", "relevantNo": "Não relevante",
+    "registered": "Certificação registada.", "registeredPaid": "Certificação registada — pedido de formação auto-submetido.",
+    "validate": "Validar", "validated": "{{id}} validado.", "rejected": "{{id}} rejeitado.",
+    "queue": "Fila de validação", "mine": "As minhas certificações"
+  },
+  "assignments": {
+    "title": "Atribuições",
+    "subtitle": {
+      "MANAGER": "Atribua formações obrigatórias aos seus colaboradores ou recomende cursos.",
+      "TRAINING": "Atribua formações obrigatórias em toda a organização."
+    },
+    "mandatory": "Atribuição obrigatória", "targetDate": "Data limite",
+    "scope": "Âmbito alvo", "team": "Equipa", "role": "Função",
+    "employeeIds": "IDs dos colaboradores", "idsHint": "IDs separados por vírgulas. Deixe vazio para usar os filtros.",
+    "assign": "Atribuir", "assigned": "{{created}} atribuído(s), {{skipped}} já existente(s).",
+    "result": "Criados: {{created}}, ignorados: {{skippedExisting}}.",
+    "selectPeople": "Selecionar colaboradores", "recommend": "Recomendar",
+    "status": { "OPEN": "Aberto", "ACCEPTED": "Aceite", "COMPLETED": "Concluído" }
+  },
+  "paths": {
+    "title": "Percursos de aprendizagem", "subtitle": "Sequências de formação estruturadas com acompanhamento da progressão.",
+    "modules": "{{count}} módulos ({{mandatory}} obrigatórios)",
+    "moduleList": "Módulos", "module": "Módulo", "mandatory": "Obrigatório",
+    "progress": "Progressão", "progressText": "{{done}} de {{total}} obrigatórios",
+    "assignedProgress": "Progressão dos atribuídos", "showProgress": "Mostrar progressão",
+    "optional": "Opcional", "evidence": "Evidência", "none": "Nenhum percurso definido."
+  },
+  "imports": {
+    "title": "Importação de dados", "subtitle": "Carregar dados de fornecedores (CSV ou XLSX, máx 20 MB).",
+    "upload": "Carregar ficheiro", "file": "Ficheiro", "fileHint": "CSV ou XLSX de um fornecedor.",
+    "import": "Importar", "imported": "Importação concluída.",
+    "result": "Criados: {{created}}, duplicados: {{duplicates}}, não resolvidos: {{unresolved}}, rejeitados: {{rejected}}, horas em falta: {{missing}}.",
+    "batches": "Histórico de importações", "provider": "Fornecedor", "fileName": "Nome do ficheiro",
+    "importedAt": "Importado em", "read": "Lidos", "new": "Novos", "duplicate": "Duplicados",
+    "unresolved": "Não resolvidos", "noBatches": "Sem importações.",
+    "diagnostics": "Resumo de diagnósticos", "sourceFile": "Ficheiro fonte",
+    "severity": "Severidade", "code": "Código"
+  },
+  "ifcam": {
+    "title": "Sincronização IFCAM", "subtitle": "Gerar o diretório IFCAM e consultar relatórios de alterações.",
+    "run": "Executar sync", "runComplete": "Sincronização IFCAM concluída.",
+    "runLabel": "Execução #{{id}}", "exceptions": "Ver exceções",
+    "downloadDirectory": "Descarregar diretório", "downloadReport": "Descarregar relatório",
+    "exceptionsCaption": "{{count}} exceções", "externalId": "ID externo",
+    "code": "Código", "detail": "Detalhe", "noRuns": "Sem execuções IFCAM."
+  },
+  "settings": {
+    "title": "Definições", "subtitle": "Configuração da plataforma e gestão de aprovadores.",
+    "config": "Parâmetros de configuração", "key": "Chave", "value": "Valor", "default": "Predefinição",
+    "restore": "Restaurar predefinições", "restored": "Predefinições restauradas.",
+    "approvers": "Atores de aprovação", "approversNote": "Um ator por fase de aprovação (Formação e Finanças).",
+    "role": "Perfil", "email": "Email", "employeeId": "ID do colaborador", "setApprover": "Definir aprovador"
+  },
+  "audit": {
+    "title": "Registo de auditoria", "subtitle": "Cada ação significativa é registada conforme o seu perfil.",
+    "action": "Ação", "entityType": "Tipo de entidade", "entity": "Entidade",
+    "when": "Quando", "actor": "Ator", "details": "Detalhes", "subject": "Sujeito",
+    "limit": "Limite",
+    "exportCompliance": "Exportar conformidade CSV", "exportLearning": "Exportar aprendizagem CSV"
+  },
+  "kpi": {
+    "title": "Indicadores-chave", "subtitle": "Métricas de atividade de formação, conformidade e cobertura.",
+    "employeeId": "ID do colaborador", "from": "De", "to": "Até",
+    "basis": "Intervalo {{from}} – {{to}}, âmbito: {{scope}}, referência: {{ref}}.",
+    "scope": { "COMPANY": "Empresa", "TEAM": "Equipa", "SELF": "Pessoal" },
+    "active": "Colaboradores ativos", "requests": "Pedidos de formação", "approved": "Aprovados",
+    "implementation": "Taxa de implementação", "implementedNote": "implementados / aprovados",
+    "distinctCourses": "Cursos distintos", "participations": "Participações",
+    "totalHours": "Horas totais", "observedNote": "Apenas registos observados com horas.",
+    "averageHours": "Horas médias / colaborador", "averageNote": "Horas totais ÷ {{count}} ativos",
+    "trainingStatus": "Estado das formações", "coverage": "Cobertura de dados",
+    "coverageNote": "Intervalo de datas e número de linhas por ficheiro fonte.",
+    "rows": "Linhas", "hoursRecords": "Com horas: {{with}}, sem: {{without}}, sem data: {{undated}}.",
+    "insights": "Análises IA", "insightsNote": "Questione o copiloto sobre estes indicadores."
+  },
+  "assistant": {
+    "title": "Copiloto de aprendizagem", "subtitle": "Faça perguntas sobre conformidade, formação e os seus dados.",
+    "disclaimer": "As respostas baseiam-se nos dados atuais. As respostas geradas por IA são claramente identificadas e verificadas.",
+    "conversation": "Conversa", "you": "Você",
+    "question": "A sua pergunta", "hint": "Máx 1 000 caracteres. Enter para enviar, Shift+Enter para nova linha.",
+    "ask": "Perguntar", "thinking": "A pensar…", "answerReady": "Resposta pronta.",
+    "suggestions": "Perguntas sugeridas",
+    "refused": "Recusado", "aiGenerated": "Gerado por IA", "ruleBased": "Baseado em regras",
+    "scope": { "SELF": "Dados próprios", "TEAM": "Equipa", "COMPANY": "Empresa" },
+    "injectionFlag": "⚠ Entrada incomum detetada — a resposta usa apenas dados verificados.",
+    "aiFallback": "A reformulação por IA não foi utilizada", "noAiConfigured": "Nenhum modelo IA configurado — respostas baseadas em regras.",
+    "verifiedFigures": "Dados verificados ({{count}})", "fact": "Facto", "value": "Valor",
+    "kpiQuestion": "Quais são os pontos-chave destes indicadores?"
   }
 }

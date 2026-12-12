@@ -1,26 +1,285 @@
 {
-  "app": {
-    "name": "KLX Learning Hub"
-  },
-  "home": {
-    "intro": "Gestion des formations, conformité et analyses d'apprentissage pour KLX Portugal."
-  },
+  "app": { "name": "KLX Learning Hub" },
+  "home": { "intro": "Gestion de la formation, conformité et analyses d'apprentissage pour KLX Portugal." },
   "shell": {
     "skipToContent": "Aller au contenu principal",
     "footer": "KLX Learning Hub · Hackathon KLX 2026",
-    "nav": {
-      "label": "Principal",
-      "signInHint": "Connectez-vous pour voir les sections disponibles pour votre rôle."
-    },
-    "language": {
-      "label": "Langue",
-      "changed": "Langue changée : {{language}}"
-    },
-    "theme": {
-      "label": "Thème",
-      "light": "Clair",
-      "dark": "Sombre",
-      "system": "Système"
+    "signOut": "Déconnexion",
+    "nav": { "label": "Principal", "signInHint": "Connectez-vous pour voir les sections disponibles pour votre rôle." },
+    "language": { "label": "Langue", "changed": "Langue changée en {{language}}" },
+    "theme": { "label": "Thème", "light": "Clair", "dark": "Sombre", "system": "Système" }
+  },
+  "nav": {
+    "myLearning": "Mon apprentissage", "myTeam": "Mon équipe", "company": "Entreprise",
+    "catalogue": "Catalogue", "myRequests": "Mes demandes", "certifications": "Certifications",
+    "paths": "Parcours", "approvals": "Approbations", "assignments": "Affectations",
+    "kpis": "KPIs", "imports": "Imports", "ifcam": "IFCAM", "settings": "Paramètres",
+    "audit": "Audit", "assistant": "Copilote"
+  },
+  "roles": {
+    "EMPLOYEE": "Collaborateur", "MANAGER": "Manager", "TRAINING": "Formation", "FINANCE": "Finance"
+  },
+  "status": {
+    "COMPLIANT": "Conforme", "AT_RISK": "À risque", "NON_COMPLIANT": "Non conforme",
+    "UNRESOLVED": "Non résolu", "NOT_APPLICABLE": "N/A", "INACTIVE": "Inactif",
+    "PENDING": "En attente", "APPROVED": "Approuvé", "REJECTED": "Rejeté",
+    "VALIDATED": "Validé", "COMPLETED": "Terminé", "IN_PROGRESS": "En cours",
+    "NOT_STARTED": "Non commencé", "NOT_COMPLETED": "Non terminé",
+    "Active": "Actif", "Inactive": "Inactif", "Unknown": "Inconnu"
+  },
+  "common": {
+    "status": "Statut", "count": "Nombre", "chartView": "Vue graphique", "tableView": "Vue tableau",
+    "noData": "Aucune donnée disponible", "all": "Tous", "search": "Rechercher", "results": "{{count}} résultats",
+    "range": "{{from}}–{{to}} sur {{total}}", "previous": "Précédent", "next": "Suivant",
+    "none": "Aucun", "yes": "Oui", "no": "Non", "na": "N/A", "unavailable": "—",
+    "loading": "Chargement…", "loadError": "Échec du chargement.", "retry": "Réessayer",
+    "save": "Enregistrer", "saved": "Enregistré.", "cancel": "Annuler", "edit": "Modifier",
+    "dismiss": "Fermer", "apply": "Appliquer", "actions": "Actions", "name": "Nom",
+    "noResults": "Aucun résultat ne correspond aux filtres.", "showMore": "Afficher plus",
+    "showAll": "Tout afficher", "newTab": "s'ouvre dans un nouvel onglet"
+  },
+  "context": {
+    "label": "Contexte de session", "referenceDate": "Date de référence",
+    "scope": { "label": "Périmètre", "self": "Données personnelles", "team": "Collaborateurs directs", "company": "Tous les collaborateurs", "finance": "Données financières" },
+    "role": "Rôle"
+  },
+  "session": {
+    "expiring": "Votre session expire dans {{minutes}} min.", "extended": "Session prolongée.",
+    "extend": "Prolonger"
+  },
+  "notifications": {
+    "bellLabel": "Notifications ({{count}} non lues)", "title": "Notifications",
+    "subtitle": "Alertes, rappels et changements de statut.",
+    "readAll": "Tout marquer comme lu", "markRead": "Marquer comme lu",
+    "allRead": "Toutes les notifications marquées comme lues.", "empty": "Aucune notification.",
+    "type": {
+      "ASSIGNMENT_MANDATORY": "Affectation obligatoire", "RECOMMENDATION": "Recommandation",
+      "COMPLIANCE_AT_RISK": "Alerte à risque", "COMPLIANCE_NON_COMPLIANT": "Alerte non conforme",
+      "APPROVAL_PENDING": "Approbation requise", "REQUEST_APPROVED": "Demande approuvée",
+      "REQUEST_REJECTED": "Demande rejetée", "REMINDER": "Rappel"
     }
+  },
+  "login": {
+    "title": "Connexion", "intro": "Sessions de démonstration — aucun mot de passe requis.",
+    "expired": "Session expirée — veuillez vous reconnecter.",
+    "demoTitle": "Accès rapide", "demoNote": "Choisissez un rôle pour explorer la plateforme.",
+    "roleDesc": {
+      "EMPLOYEE": "Voir les obligations, s'inscrire, enregistrer des certifications.",
+      "MANAGER": "Consulter votre équipe, rappeler, recommander.",
+      "TRAINING": "Conformité globale, catalogue, imports, IFCAM.",
+      "FINANCE": "Approbation des demandes payantes et rapports financiers."
+    },
+    "otherTitle": "Autre compte", "email": "Email", "role": "Rôle", "submit": "Se connecter"
+  },
+  "validation": { "email": "Saisissez un email valide.", "required": "Ce champ est obligatoire.", "invalidField": "Valeur invalide." },
+  "errors": {
+    "forbidden": "Vous n'avez pas accès à cette page.",
+    "goHome": "Retour à l'accueil",
+    "error.forbidden": "Accès refusé.",
+    "error.network": "Erreur réseau — vérifiez votre connexion.",
+    "error.unexpected": "Une erreur est survenue.",
+    "error.not_found": "Introuvable.",
+    "error.conflict": "Conflit — l'élément a été modifié. Actualisez et réessayez.",
+    "course.inactive": "Ce cours est inactif.",
+    "course.not_found": "Cours introuvable.",
+    "request.already_decided": "Cette demande a déjà été traitée.",
+    "request.not_at_stage": "Ce n'est pas votre tour pour cette demande.",
+    "certification.not_found": "Certification introuvable.",
+    "certification.not_own": "Vous ne pouvez agir que sur vos propres certifications.",
+    "certification.not_pending": "Seules les certifications en attente peuvent être validées.",
+    "assignment.already_exists": "Cette affectation existe déjà.",
+    "scope.denied": "Vous ne pouvez pas accéder aux données hors de votre périmètre."
+  },
+  "me": { "title": "Mon apprentissage", "subtitle": "Votre statut de conformité, obligations et historique." },
+  "people": { "subtitle": "Profil d'apprentissage individuel" },
+  "profile": {
+    "statusTitle": "Vue d'ensemble de la conformité", "bu": "Unité opérationnelle", "category": "Catégorie",
+    "jobTitle": "Poste", "manager": "Manager", "targetGroup": "Groupe cible",
+    "unresolved": "L'éligibilité n'a pas pu être déterminée",
+    "notApplicable": "Aucune formation obligatoire ne s'applique à ce collaborateur.",
+    "nextDeadline": "Prochaine échéance", "daysLeft": "{{days}} jours restants",
+    "sections": "Sections du profil",
+    "tab": {
+      "obligations": "Obligations", "recommendations": "Recommandations",
+      "certifications": "Certifications", "platforms": "Plateformes",
+      "paths": "Parcours", "requests": "Demandes", "history": "Historique"
+    },
+    "noObligations": "Aucune obligation.", "obligationsCaption": "Obligations de formation",
+    "col": {
+      "item": "Élément", "source": "Source", "target": "Date cible", "state": "État",
+      "training": "Formation", "evidence": "Preuve", "assigned": "Affecté",
+      "status": "Statut", "provider": "Fournisseur", "association": "Association",
+      "entitlement": "Droit", "renewal": "Renouvellement", "activityDate": "Date d'activité",
+      "completion": "Achèvement", "hours": "Heures", "sourceRow": "Source"
+    },
+    "certification": "Cert", "window": "Fenêtre de {{days}} jours",
+    "recommendations": "Recommandations", "recommendationsNote": "Cours recommandés par votre manager ou acceptés depuis le catalogue.",
+    "enrolments": "Auto-inscriptions",
+    "acceptAll": "Tout accepter", "accept": "Accepter", "accepted": "{{count}} accepté(s).",
+    "platformsNote": "L'accès aux plateformes est dérivé des données d'apprentissage et des droits.",
+    "associated": "Associé ({{rows}} lignes)", "notAssociated": "Non associé",
+    "unknown": "Inconnu",
+    "historyNote": "{{count}} activités d'apprentissage enregistrées.",
+    "nextDeadline": "Prochaine échéance"
+  },
+  "team": {
+    "title": "Mon équipe", "subtitle": "Statut de conformité de vos collaborateurs directs.",
+    "active": "Actifs", "compositionCaption": "Statut des {{total}} membres",
+    "members": "Membres de l'équipe", "atRisk": "À risque", "overdue": "En retard",
+    "remind": "Rappeler", "reminded": "Rappel envoyé à {{name}} ({{count}} en attente)."
+  },
+  "company": {
+    "title": "Entreprise", "subtitle": "Vue d'ensemble de la conformité de l'organisation.",
+    "active": "Collaborateurs actifs", "compositionCaption": "Statut des {{total}} collaborateurs",
+    "unresolvedNote": "L'éligibilité n'a pas pu être déterminée pour ces collaborateurs.",
+    "byBu": "Conformité par unité", "byBuCaption": "Taux de conformité par unité",
+    "byTraining": "Conformité par formation", "trainingRateNote": "Taux des collaborateurs concernés ayant terminé chaque formation obligatoire.",
+    "compliantOfConcerned": "Conformes / concernés", "people": "Collaborateurs",
+    "internal": "Interne", "external": "Externe"
+  },
+  "compliance": {
+    "employeeRate": "Conformité collaborateurs", "obligationRate": "Conformité obligations",
+    "trainingRate": "Taux de formation", "composition": "Composition des statuts",
+    "concerned": "concernés"
+  },
+  "catalogue": {
+    "title": "Catalogue de formation", "subtitle": "Parcourir, s'inscrire ou demander des cours.",
+    "course": "Cours", "category": "Catégorie", "provider": "Fournisseur",
+    "duration": "Durée (h)", "cost": "Coût (€)", "costEur": "Coût (EUR)",
+    "description": "Description", "url": "URL externe",
+    "free": "Gratuit", "paid": "Payant", "active": "Actif", "inactive": "Inactif",
+    "open": "Ouvrir", "enrol": "S'inscrire", "request": "Demander", "recommend": "Recommander",
+    "create": "Nouveau cours", "editTitle": "Modifier le cours", "deactivate": "Désactiver",
+    "deactivateTitle": "Désactiver {{title}} ?",
+    "deactivateConsequence": "{{count}} obligations ouvertes resteront mais aucune nouvelle affectation ne pourra être faite.",
+    "activate": "Activer", "activeRule": "Les nouveaux cours commencent actifs.",
+    "requestTitle": "Demander {{title}}",
+    "recommendTitle": "Recommander {{title}}",
+    "enrolled": "Inscrit à {{title}}.",
+    "recommended": "{{count}} recommandation(s) créée(s).",
+    "deactivated": "Cours désactivé.", "activated": "Cours activé."
+  },
+  "requests": {
+    "id": "ID", "cost": "Coût (€)", "state": "État", "trail": "Suivi des décisions",
+    "next": "Prochain approbateur", "mineTitle": "Mes demandes",
+    "mineSubtitle": "Demandes de formation et de certification que vous avez soumises.",
+    "new": "Nouvelle demande", "submit": "Soumettre",
+    "submitted": "Demande soumise.",
+    "justification": "Justification", "sequenceNote": "Ordre d'approbation : Manager → Formation → Finance (payant uniquement).",
+    "approve": "Approuver", "reject": "Rejeter", "paid": "Payant",
+    "implemented": "Mise en œuvre",
+    "waitingFor": "En attente de {{role}}",
+    "decision": { "APPROVED": "Approuvé", "REJECTED": "Rejeté" }
+  },
+  "approvals": {
+    "title": "Approbations", "pending": "En attente",
+    "subtitle": {
+      "MANAGER": "Demandes de vos collaborateurs en attente de votre décision.",
+      "TRAINING": "Demandes à l'étape d'approbation Formation.",
+      "FINANCE": "Demandes payantes à l'étape Finance."
+    },
+    "visible": "Toutes les demandes visibles", "comment": "Commentaire (facultatif)",
+    "confirmApprove": "Approuver {{id}} ?", "confirmReject": "Rejeter {{id}} ?",
+    "rejectNote": "Une demande rejetée ne peut pas être rouverte.",
+    "decided": "{{id}} est maintenant {{state}}."
+  },
+  "cert": {
+    "title": "Certifications",
+    "subtitleEmployee": "Enregistrez vos certifications professionnelles.",
+    "subtitleTraining": "Examinez et validez les certifications des collaborateurs.",
+    "register": "Enregistrer une certification", "registerSubmit": "Enregistrer",
+    "name": "Nom", "issuer": "Émetteur", "obtained": "Obtenu le", "expiry": "Expiration",
+    "validation": "Validation", "relevant": "Pertinent pour le poste", "renewal": "Renouvellement",
+    "cost": "Coût", "evidence": "Référence de preuve", "evidenceHint": "URL ou référence de document.",
+    "costHint": "Si > 0, une demande de formation sera soumise automatiquement.",
+    "renews": "Renouvelle la certification", "replaces": "Remplace {{id}}",
+    "replacedBy": "Remplacé par {{id}}", "relevantYes": "Pertinent", "relevantNo": "Non pertinent",
+    "registered": "Certification enregistrée.", "registeredPaid": "Certification enregistrée — demande de formation auto-soumise.",
+    "validate": "Valider", "validated": "{{id}} validé.", "rejected": "{{id}} rejeté.",
+    "queue": "File de validation", "mine": "Mes certifications"
+  },
+  "assignments": {
+    "title": "Affectations",
+    "subtitle": {
+      "MANAGER": "Affectez des formations obligatoires à vos collaborateurs ou recommandez des cours.",
+      "TRAINING": "Affectez des formations obligatoires dans toute l'organisation."
+    },
+    "mandatory": "Affectation obligatoire", "targetDate": "Date cible",
+    "scope": "Périmètre cible", "team": "Équipe", "role": "Fonction",
+    "employeeIds": "IDs collaborateurs", "idsHint": "IDs séparés par des virgules. Laisser vide pour utiliser les filtres.",
+    "assign": "Affecter", "assigned": "{{created}} affecté(s), {{skipped}} déjà existant(s).",
+    "result": "Créés : {{created}}, ignorés : {{skippedExisting}}.",
+    "selectPeople": "Sélectionner les collaborateurs", "recommend": "Recommander",
+    "status": { "OPEN": "Ouvert", "ACCEPTED": "Accepté", "COMPLETED": "Terminé" }
+  },
+  "paths": {
+    "title": "Parcours d'apprentissage", "subtitle": "Séquences de formation structurées avec suivi de la progression.",
+    "modules": "{{count}} modules ({{mandatory}} obligatoires)",
+    "moduleList": "Modules", "module": "Module", "mandatory": "Obligatoire",
+    "progress": "Progression", "progressText": "{{done}} sur {{total}} obligatoires",
+    "assignedProgress": "Progression des affectés", "showProgress": "Afficher la progression",
+    "optional": "Optionnel", "evidence": "Preuve", "none": "Aucun parcours défini."
+  },
+  "imports": {
+    "title": "Import de données", "subtitle": "Téléverser des données fournisseur (CSV ou XLSX, max 20 Mo).",
+    "upload": "Téléverser un fichier", "file": "Fichier", "fileHint": "CSV ou XLSX d'un fournisseur.",
+    "import": "Importer", "imported": "Import terminé.",
+    "result": "Créés : {{created}}, doublons : {{duplicates}}, non résolus : {{unresolved}}, rejetés : {{rejected}}, heures manquantes : {{missing}}.",
+    "batches": "Historique des imports", "provider": "Fournisseur", "fileName": "Nom du fichier",
+    "importedAt": "Importé le", "read": "Lus", "new": "Nouveaux", "duplicate": "Doublons",
+    "unresolved": "Non résolus", "noBatches": "Aucun import.",
+    "diagnostics": "Résumé des diagnostics", "sourceFile": "Fichier source",
+    "severity": "Sévérité", "code": "Code"
+  },
+  "ifcam": {
+    "title": "Synchronisation IFCAM", "subtitle": "Générer le répertoire IFCAM et consulter les rapports de changements.",
+    "run": "Lancer la sync", "runComplete": "Synchronisation IFCAM terminée.",
+    "runLabel": "Exécution #{{id}}", "exceptions": "Voir les exceptions",
+    "downloadDirectory": "Télécharger le répertoire", "downloadReport": "Télécharger le rapport",
+    "exceptionsCaption": "{{count}} exceptions", "externalId": "ID externe",
+    "code": "Code", "detail": "Détail", "noRuns": "Aucune exécution IFCAM."
+  },
+  "settings": {
+    "title": "Paramètres", "subtitle": "Configuration de la plateforme et gestion des approbateurs.",
+    "config": "Paramètres de configuration", "key": "Clé", "value": "Valeur", "default": "Défaut",
+    "restore": "Restaurer les défauts", "restored": "Valeurs par défaut restaurées.",
+    "approvers": "Acteurs d'approbation", "approversNote": "Un acteur par étape d'approbation (Formation et Finance).",
+    "role": "Rôle", "email": "Email", "employeeId": "ID collaborateur", "setApprover": "Définir l'approbateur"
+  },
+  "audit": {
+    "title": "Journal d'audit", "subtitle": "Chaque action significative est enregistrée selon votre rôle.",
+    "action": "Action", "entityType": "Type d'entité", "entity": "Entité",
+    "when": "Quand", "actor": "Acteur", "details": "Détails", "subject": "Sujet",
+    "limit": "Limite",
+    "exportCompliance": "Exporter conformité CSV", "exportLearning": "Exporter apprentissage CSV"
+  },
+  "kpi": {
+    "title": "Indicateurs clés", "subtitle": "Métriques d'activité de formation, conformité et couverture.",
+    "employeeId": "ID collaborateur", "from": "De", "to": "À",
+    "basis": "Intervalle {{from}} – {{to}}, périmètre : {{scope}}, référence : {{ref}}.",
+    "scope": { "COMPANY": "Entreprise", "TEAM": "Équipe", "SELF": "Personnel" },
+    "active": "Collaborateurs actifs", "requests": "Demandes de formation", "approved": "Approuvées",
+    "implementation": "Taux de mise en œuvre", "implementedNote": "mises en œuvre / approuvées",
+    "distinctCourses": "Cours distincts", "participations": "Participations",
+    "totalHours": "Heures totales", "observedNote": "Enregistrements observés avec heures uniquement.",
+    "averageHours": "Heures moyennes / collaborateur", "averageNote": "Heures totales ÷ {{count}} actifs",
+    "trainingStatus": "Statut des formations", "coverage": "Couverture des données",
+    "coverageNote": "Plage de dates et nombre de lignes par fichier source.",
+    "rows": "Lignes", "hoursRecords": "Avec heures : {{with}}, sans : {{without}}, non datés : {{undated}}.",
+    "insights": "Analyses IA", "insightsNote": "Interrogez le copilote sur ces indicateurs."
+  },
+  "assistant": {
+    "title": "Copilote d'apprentissage", "subtitle": "Posez des questions sur la conformité, la formation et vos données.",
+    "disclaimer": "Les réponses sont basées sur les données actuelles. Les réponses générées par l'IA sont clairement identifiées et vérifiées.",
+    "conversation": "Conversation", "you": "Vous",
+    "question": "Votre question", "hint": "Max 1 000 caractères. Entrée pour envoyer, Maj+Entrée pour un saut de ligne.",
+    "ask": "Demander", "thinking": "Réflexion…", "answerReady": "Réponse prête.",
+    "suggestions": "Questions suggérées",
+    "refused": "Refusé", "aiGenerated": "Généré par l'IA", "ruleBased": "Basé sur les règles",
+    "scope": { "SELF": "Données personnelles", "TEAM": "Équipe", "COMPANY": "Entreprise" },
+    "injectionFlag": "⚠ Entrée inhabituelle détectée — la réponse utilise uniquement des données vérifiées.",
+    "aiFallback": "La reformulation IA n'a pas été utilisée", "noAiConfigured": "Aucun modèle IA configuré — réponses basées sur les règles.",
+    "verifiedFigures": "Données vérifiées ({{count}})", "fact": "Fait", "value": "Valeur",
+    "kpiQuestion": "Quels sont les points clés de ces indicateurs ?"
   }
 }
