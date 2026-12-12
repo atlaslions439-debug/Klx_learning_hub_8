@@ -97,3 +97,5 @@ outputs/baseline/     Baseline outputs kept for comparison (other outputs are gi
 
 The test execution report template is in [TEST_STRATEGY.md](documentation/TEST_STRATEGY.md).
 Store generated evidence under `outputs/`; only `outputs/baseline/` is committed.
+
+Hello!
