@@ -1,9 +1,10 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { ApiService } from '../api/api.service';
+import { AssistantPageContext } from '../api/models';
 import { AuthService } from '../auth/auth.service';
 import {
   AppLanguage,
@@ -16,6 +17,7 @@ import { ToastService } from '../notify/toast.service';
 import { ThemeMode, ThemeService } from '../theme/theme.service';
 import { DayPipe } from '../../shared/format/format.pipes';
 import { NavIcon } from './nav-icon';
+import { AssistantPanel } from '../../features/assistant/assistant-panel';
 
 const WARN_BEFORE_MS = 2 * 60 * 1000;
 
@@ -25,7 +27,7 @@ const WARN_BEFORE_MS = 2 * 60 * 1000;
  */
 @Component({
   selector: 'klx-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, DayPipe, NavIcon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, DayPipe, NavIcon, AssistantPanel],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
@@ -35,6 +37,7 @@ export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly toasts = inject(ToastService);
   private readonly api = inject(ApiService);
+  private readonly router = inject(Router);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly transloco = inject(TranslocoService);
 
@@ -44,6 +47,9 @@ export class Shell {
 
   protected readonly nav = computed(() => navFor(this.auth.role()));
   protected readonly unread = signal(0);
+  protected readonly assistantOpen = signal(false);
+  protected readonly pageContext = signal<AssistantPageContext>('GENERAL');
+  private readonly assistantDialog = viewChild.required<ElementRef<HTMLDialogElement>>('assistantDialog');
   protected readonly now = signal(Date.now());
   protected readonly expiringSoon = computed(() => {
     const exp = this.auth.expiresAt();
@@ -120,8 +126,44 @@ export class Shell {
     this.theme.setMode(value as ThemeMode);
   }
 
+  protected openAssistant(): void {
+    const dialog = this.assistantDialog().nativeElement;
+    this.pageContext.set(assistantContext(this.router.url));
+    this.assistantOpen.set(true);
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+  }
+
+  protected closeAssistant(): void {
+    const dialog = this.assistantDialog().nativeElement;
+    if (dialog.open) {
+      dialog.close();
+    }
+  }
+
+  protected onAssistantClose(): void {
+    this.assistantOpen.set(false);
+  }
+
   protected skipToMain(event: Event, main: HTMLElement): void {
     event.preventDefault();
     main.focus();
+  }
+}
+
+function assistantContext(url: string): AssistantPageContext {
+  const path = url.split(/[?#]/, 1)[0] ?? '/';
+  switch (path) {
+    case '/team':
+      return 'TEAM_DASHBOARD';
+    case '/approvals':
+      return 'APPROVALS';
+    case '/paths':
+      return 'LEARNING_PATHS';
+    case '/kpis':
+      return 'KPI_DASHBOARD';
+    default:
+      return 'GENERAL';
   }
 }

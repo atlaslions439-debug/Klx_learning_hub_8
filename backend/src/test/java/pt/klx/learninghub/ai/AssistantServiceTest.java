@@ -29,6 +29,16 @@ class AssistantServiceTest {
         assertEquals(MY_HOURS, AssistantService.classify(AppRole.EMPLOYEE, "how many hours have i completed"));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "EMPLOYEE, 'Build a roadmap for my certification goal'",
+        "EMPLOYEE, 'Je veux un parcours pour ma certification cloud'",
+        "EMPLOYEE, 'Crie um roteiro para a minha certificação'"
+    })
+    void employee_learning_roadmap(AppRole role, String question) {
+        assertEquals(LEARNING_ROADMAP, AssistantService.classify(role, question));
+    }
+
     @Test void employee_compliance() {
         assertEquals(MY_COMPLIANCE, AssistantService.classify(AppRole.EMPLOYEE, "am i compliant"));
     }
@@ -116,5 +126,20 @@ class AssistantServiceTest {
                 + "|every employee|tous les (employes|salaries|collaborateurs)|todos os (funcionarios|colaboradores)"
                 + "|permission|autorisation|permiss").matcher(n).find();
         assertEquals(expected, detected, input);
+    }
+
+    @Test void roadmap_url_requires_https_and_matching_provider_domain() {
+        assertEquals("https://www.linkedin.com/learning/course",
+            AssistantService.usableCourseUrl("LinkedIn Learning", "https://www.linkedin.com/learning/course"));
+        assertNull(AssistantService.usableCourseUrl("LinkedIn Learning", "https://example.com/course"));
+        assertNull(AssistantService.usableCourseUrl("Pluralsight", "http://pluralsight.com/course"));
+        assertNull(AssistantService.usableCourseUrl("Coursera", "https://course.invalid/item"));
+    }
+
+    @Test void roadmap_templates_are_translated() {
+        for (String language : java.util.List.of("en", "fr", "pt")) {
+            assertNotEquals("roadmap.head", Templates.t(language, "roadmap.head"));
+            assertNotEquals("roadmap.ratingsUnavailable", Templates.t(language, "roadmap.ratingsUnavailable"));
+        }
     }
 }

@@ -30,6 +30,19 @@ import { StatusBadge } from '../../shared/ui/status-badge';
               <td [attr.data-label]="'profile.col.item' | transloco">
                 {{ r.courseTitle ?? r.certificationName ?? r.courseId ?? r.certificationId }}
                 @if (r.justification) { <div class="muted small">{{ r.justification }}</div> }
+                @if (r.learningEvidence; as evidence) {
+                  <section class="learning-evidence" [attr.aria-label]="'requests.learningEvidenceTitle' | transloco">
+                    <strong>{{ 'requests.learningEvidenceTitle' | transloco }}</strong>
+                    <p>{{ 'requests.learningEvidenceNotice' | transloco }}</p>
+                    <ul>
+                      <li>{{ 'requests.learningEvidenceRecords' | transloco: { count: evidence.activityRecords } }}</li>
+                      <li>{{ 'requests.learningEvidenceCompleted' | transloco: { count: evidence.completedActivities } }}</li>
+                      <li>{{ 'requests.learningEvidenceHours' | transloco: { hours: evidence.observedHours ?? ('common.unavailable' | transloco) } }}</li>
+                      <li>{{ 'requests.learningEvidenceMissingHours' | transloco: { count: evidence.recordsMissingHours } }}</li>
+                      <li>{{ 'requests.learningEvidenceLatest' | transloco: { date: evidence.latestActivityDate ? (evidence.latestActivityDate | day) : ('common.unavailable' | transloco) } }}</li>
+                    </ul>
+                  </section>
+                }
               </td>
               <td [attr.data-label]="'requests.cost' | transloco" class="num">{{ r.costEur | eur }}
                 @if (r.paid) { <div><span class="tag">{{ 'requests.paid' | transloco }}</span></div> }</td>
@@ -68,6 +81,9 @@ import { StatusBadge } from '../../shared/ui/status-badge';
   styles: `
     .trail { margin: 0; padding-left: var(--space-4); }
     .actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+    .learning-evidence { margin-top: var(--space-2); padding: var(--space-2); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); }
+    .learning-evidence p { margin: var(--space-1) 0; }
+    .learning-evidence ul { margin: 0; padding-left: var(--space-4); }
   `,
 })
 export class RequestTable {

@@ -8,6 +8,13 @@ import { AuthService } from '../../core/auth/auth.service';
 import { homeFor } from '../../core/auth/guards';
 import { errorMessage } from '../../core/notify/toast.service';
 
+const DEMO_PROFILES: DemoSession[] = [
+  { role: 'EMPLOYEE', email: 'adriana.esteves.00279@example.invalid' },
+  { role: 'MANAGER', email: 'adriana.ramos.01875@example.invalid' },
+  { role: 'TRAINING', email: 'pedro.almeida.luar.00030@example.invalid' },
+  { role: 'FINANCE', email: 'pedro.almeida.luar.00030@example.invalid' },
+];
+
 /**
  * Demo-session sign-in (FD §3.9: demo sessions are not credentials). Each session carries exactly one role;
  * eligibility for that role is checked by the server.
@@ -34,6 +41,9 @@ import { errorMessage } from '../../core/notify/toast.service';
       <section class="card" aria-labelledby="demo-title">
         <h2 id="demo-title">{{ 'login.demoTitle' | transloco }}</h2>
         <p class="muted small">{{ 'login.demoNote' | transloco }}</p>
+        @if (demoProfilesUnavailable()) {
+          <p class="muted small" role="status">{{ 'login.demoOffline' | transloco }}</p>
+        }
         <ul class="sessions">
           @for (s of sessions(); track s.role) {
             <li>
@@ -95,7 +105,8 @@ export class Login implements OnInit {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly roles: Role[] = ['EMPLOYEE', 'MANAGER', 'TRAINING', 'FINANCE'];
-  protected readonly sessions = signal<DemoSession[]>([]);
+  protected readonly sessions = signal<DemoSession[]>(DEMO_PROFILES);
+  protected readonly demoProfilesUnavailable = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -110,9 +121,11 @@ export class Login implements OnInit {
       return;
     }
     try {
-      this.sessions.set(await this.auth.demoSessions());
-    } catch (e) {
-      this.error.set(errorMessage(this.transloco, e));
+      const profiles = await this.auth.demoSessions();
+      this.sessions.set(profiles.length > 0 ? profiles : DEMO_PROFILES);
+      this.demoProfilesUnavailable.set(profiles.length === 0);
+    } catch {
+      this.demoProfilesUnavailable.set(true);
     }
   }
 

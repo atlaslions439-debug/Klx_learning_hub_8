@@ -5,7 +5,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 
 import { ApiService } from '../../core/api/api.service';
-import { AssistantAnswer } from '../../core/api/models';
+import { AssistantAnswer, AssistantPageContext } from '../../core/api/models';
 import { LanguageService } from '../../core/i18n/language.service';
 import { errorMessage } from '../../core/notify/toast.service';
 import { DayPipe } from '../../shared/format/format.pipes';
@@ -13,7 +13,13 @@ import { DayPipe } from '../../shared/format/format.pipes';
 interface Turn {
   question: string;
   answer?: AssistantAnswer;
+  answerSegments?: AnswerSegment[];
   error?: string;
+}
+
+interface AnswerSegment {
+  text: string;
+  url?: string;
 }
 
 /**
@@ -42,7 +48,16 @@ interface Turn {
                   }
                   <span class="muted small">{{ 'context.referenceDate' | transloco }} {{ a.referenceDate | day }} · {{ 'assistant.scope.' + a.scope | transloco }}</span>
                 </header>
-                <p class="answer__text">{{ a.text }}</p>
+                <p class="answer__text">
+                  @for (segment of t.answerSegments ?? []; track $index) {
+                    @if (segment.url) {
+                      <a [href]="segment.url" target="_blank" rel="noopener noreferrer"
+                         [attr.aria-label]="'assistant.openCourseLink' | transloco: { url: segment.text }">{{ segment.text }}</a>
+                    } @else {
+                      {{ segment.text }}
+                    }
+                  }
+                </p>
                 @if (a.injectionDetected) {
                   <p class="small muted">{{ 'assistant.injectionFlag' | transloco }}</p>
                 }
@@ -104,6 +119,7 @@ interface Turn {
     .answer--refused { border-left-color: var(--color-neutral); }
     .answer__head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-bottom: var(--space-2); }
     .answer__text { white-space: pre-line; margin: 0 0 var(--space-2); }
+    .answer__text a { text-decoration: underline; }
     .facts summary { cursor: pointer; font-size: var(--fs-sm); color: var(--color-primary); }
     .facts code { font-size: var(--fs-xs); white-space: pre-wrap; overflow-wrap: anywhere; }
     .suggestions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -114,6 +130,7 @@ interface Turn {
 export class AssistantPanel implements OnInit {
   readonly preset = input<string | null>(null);
   readonly compact = input(false);
+  readonly pageContext = input<AssistantPageContext>('GENERAL');
 
   private readonly api = inject(ApiService);
   private readonly i18n = inject(LanguageService);
@@ -159,8 +176,14 @@ export class AssistantPanel implements OnInit {
     this.turns.update((t) => [...t, { question: text }]);
     this.question.setValue('');
     try {
-      const answer = await this.api.post<AssistantAnswer>('/assistant/ask', { question: text, language: this.i18n.language() });
-      this.turns.update((t) => t.map((turn, i) => (i === index ? { ...turn, answer } : turn)));
+      const answer = await this.api.post<AssistantAnswer>('/assistant/ask', {
+        question: text,
+        language: this.i18n.language(),
+        pageContext: this.pageContext(),
+      });
+      this.turns.update((t) => t.map((turn, i) => (i === index
+        ? { ...turn, answer, answerSegments: assistantAnswerSegments(answer.text) }
+        : turn)));
       if (answer.suggestions.length) {
         this.suggestions.set(answer.suggestions);
       }
@@ -179,5 +202,42 @@ export class AssistantPanel implements OnInit {
     } catch {
       // Suggestions are optional.
     }
+  }
+}
+
+export function assistantAnswerSegments(text: string): AnswerSegment[] {
+  const segments: AnswerSegment[] = [];
+  const pattern = /https:\/\/[^\s<>\"']+/gi;
+  let cursor = 0;
+  for (const match of text.matchAll(pattern)) {
+    const rawUrl = match[0];
+    const url = rawUrl.replace(/[.,;!?)]*$/, '');
+    const start = match.index ?? 0;
+    if (!isSupportedProviderUrl(url)) {
+      continue;
+    }
+    if (start > cursor) {
+      segments.push({ text: text.slice(cursor, start) });
+    }
+    segments.push({ text: url, url });
+    const trailingText = rawUrl.slice(url.length);
+    if (trailingText) {
+      segments.push({ text: trailingText });
+    }
+    cursor = start + rawUrl.length;
+  }
+  if (cursor < text.length) {
+    segments.push({ text: text.slice(cursor) });
+  }
+  return segments;
+}
+
+function isSupportedProviderUrl(value: string): boolean {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    return ['linkedin.com', 'pluralsight.com', 'coursera.org']
+      .some((domain) => host === domain || host.endsWith(`.${domain}`));
+  } catch {
+    return false;
   }
 }

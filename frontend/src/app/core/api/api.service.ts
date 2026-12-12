@@ -64,7 +64,13 @@ function toParams(query?: Query): HttpParams {
 export function problemOf(error: unknown): ProblemDetail {
   if (error instanceof HttpErrorResponse) {
     const body = (error.error ?? {}) as ProblemDetail;
-    return { ...body, status: error.status, code: body.code ?? (error.status === 0 ? 'error.network' : 'error.unexpected') };
+    const code = body.code
+      ?? (error.status === 0
+        ? 'error.network'
+        : [502, 503, 504].includes(error.status)
+          ? 'error.backend_unavailable'
+          : 'error.unexpected');
+    return { ...body, status: error.status, code };
   }
   return { status: 0, code: 'error.unexpected' };
 }

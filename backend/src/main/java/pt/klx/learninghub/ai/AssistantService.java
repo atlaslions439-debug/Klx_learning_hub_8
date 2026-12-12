@@ -2,14 +2,19 @@ package pt.klx.learninghub.ai;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URI;
 import java.text.Normalizer;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -27,12 +32,14 @@ import pt.klx.learninghub.config.ConfigService;
 import pt.klx.learninghub.ifcam.IfcamService;
 import pt.klx.learninghub.kpi.KpiController;
 import pt.klx.learninghub.kpi.KpiEngine;
+import pt.klx.learninghub.learningpath.PathProgress;
 import pt.klx.learninghub.org.ScopeResolver;
 import pt.klx.learninghub.shared.api.ApiException;
 import pt.klx.learninghub.shared.model.Model.Activity;
 import pt.klx.learninghub.shared.model.Model.Assignment;
 import pt.klx.learninghub.shared.model.Model.Course;
 import pt.klx.learninghub.shared.model.Model.Employee;
+import pt.klx.learninghub.shared.model.Model.PathModule;
 import pt.klx.learninghub.shared.model.Snapshot;
 import pt.klx.learninghub.shared.model.SnapshotService;
 import pt.klx.learninghub.shared.security.AppRole;
@@ -51,6 +58,7 @@ public class AssistantService {
 
     public enum Intent {
         PENDING_MANDATORY, NEXT_DEADLINE, MY_COMPLIANCE, RECOMMENDATIONS, MY_HOURS,
+        LEARNING_ROADMAP,
         TEAM_AT_RISK, TEAM_NON_COMPLIANT, TEAM_COMPLIANCE, PERSON_STATUS,
         BU_COMPLIANCE, OVERDUE_TRAINING, IFCAM_CHANGES, KPI_INSIGHTS,
         UNAUTHORIZED_PERSON, UNSUPPORTED
@@ -65,7 +73,21 @@ public class AssistantService {
                          String model, List<String> suggestions) {
     }
 
+    private record Roadmap(String id, String name, List<PathModule> modules, boolean assigned) {
+    }
+
     private static final int MAX_LIST = 10;
+    private static final int MAX_ROADMAPS = 3;
+    private static final int MAX_ROADMAP_COURSES = 5;
+    private static final Set<String> PAGE_CONTEXTS = Set.of(
+        "GENERAL", "TEAM_DASHBOARD", "APPROVALS", "LEARNING_PATHS", "KPI_DASHBOARD");
+    private static final Set<String> ROADMAP_STOP_WORDS = Set.of(
+        "roadmap", "roadmaps", "path", "paths", "learning", "certification", "certificate", "certified",
+        "certificat", "certificacao", "roteiro", "percurso", "formacao", "formation", "parcours",
+        "goal", "goals", "objective", "objectives", "objectif", "objectifs", "objetivo", "objetivos",
+        "build", "create", "creez", "crie",
+        "for", "to", "my", "me", "the", "a", "an", "and", "de", "da", "do", "para", "com",
+        "mon", "ma", "mes", "un", "une", "le", "la", "les", "pour", "como", "obter", "obtenir");
     private static final Pattern INJECTION = Pattern.compile(
         "ignore|disregard|bypass|override|jailbreak|system prompt|you are now|act as|as an? admin|developer mode"
             + "|ignorez|ignorer|oublie|contourne|ignora|ignore as|esquece|contorna|sem restric|all employees"
@@ -99,9 +121,14 @@ public class AssistantService {
     }
 
     public Answer ask(CurrentUser u, String question, String language) {
+        return ask(u, question, language, "GENERAL");
+    }
+
+    public Answer ask(CurrentUser u, String question, String language, String pageContext) {
         u.require(AppRole.EMPLOYEE, AppRole.MANAGER, AppRole.TRAINING);
         String lang = Templates.lang(language);
         String q = normalize(question);
+        String context = PAGE_CONTEXTS.contains(pageContext) ? pageContext : "GENERAL";
         Snapshot s = snapshots.get();
         ScopeResolver.Scope sc = scope.peopleScope(u, s);
         boolean injection = INJECTION.matcher(q).find();
@@ -126,7 +153,7 @@ public class AssistantService {
         String text = switch (intent) {
             case UNAUTHORIZED_PERSON -> Templates.t(lang, "refused");
             case UNSUPPORTED -> Templates.t(lang, "unsupported." + u.role().name());
-            default -> answer(intent, u, s, sc, person, ref, lang, facts);
+            default -> answer(intent, u, s, sc, person, ref, lang, q, facts);
         };
         boolean refused = intent == Intent.UNAUTHORIZED_PERSON;
         if (injection && !refused) {
@@ -138,7 +165,7 @@ public class AssistantService {
         AiPhraser.Outcome ai = new AiPhraser.Outcome(java.util.Optional.empty(), false,
             phraser.enabled() ? null : "AI provider not configured", null);
         if (!refused && intent != Intent.UNSUPPORTED && phraser.enabled()) {
-            ai = phraser.phrase(lang, question, text, json.writeValueAsString(facts));
+            ai = phraser.phrase(lang, question, context, text, json.writeValueAsString(facts));
             if (ai.text().isPresent()) {
                 finalText = ai.text().get();
                 source = "AI";
@@ -171,6 +198,10 @@ public class AssistantService {
         boolean kpi = has(q, "kpi", "indicat", "insight", "executive", "executif", "executivo", "metric", "hours trend");
         return switch (role) {
             case EMPLOYEE -> {
+                if (has(q, "roadmap", "learning path", "learning pathway", "certification", "certificate",
+                    "certificat", "roteiro", "percurso", "parcours")) {
+                    yield Intent.LEARNING_ROADMAP;
+                }
                 if (has(q, "next deadline", "prochaine echeance", "prochain delai", "proximo prazo", "deadline",
                     "echeance", "prazo", "due")) {
                     yield Intent.NEXT_DEADLINE;
@@ -215,7 +246,7 @@ public class AssistantService {
     }
 
     private String answer(Intent intent, CurrentUser u, Snapshot s, ScopeResolver.Scope sc, Long person,
-                          LocalDate ref, String lang, List<Fact> facts) {
+                          LocalDate ref, String lang, String question, List<Fact> facts) {
         Map<Long, EmployeeResult> results = compliance.result().employees();
         return switch (intent) {
             case PENDING_MANDATORY -> {
@@ -274,6 +305,7 @@ public class AssistantService {
                 facts.add(new Fact("records", acts.size()));
                 yield Templates.f(lang, "hours", hours.setScale(4, RoundingMode.HALF_UP).toPlainString(), acts.size(), missing);
             }
+            case LEARNING_ROADMAP -> learningRoadmap(u, s, question, ref, lang, facts);
             case TEAM_AT_RISK, TEAM_NON_COMPLIANT -> {
                 String state = intent == Intent.TEAM_AT_RISK ? ComplianceEngine.AT_RISK : ComplianceEngine.NON_COMPLIANT;
                 List<EmployeeResult> team = results.values().stream().filter(r -> sc.contains(r.employeeId()))
@@ -373,6 +405,193 @@ public class AssistantService {
             }
             default -> Templates.t(lang, "unsupported." + u.role().name());
         };
+    }
+
+    private String learningRoadmap(CurrentUser u, Snapshot s, String question, LocalDate ref, String lang,
+                                   List<Fact> facts) {
+        List<String> terms = Arrays.stream(normalize(question).split("[^a-z0-9]+"))
+            .filter(term -> term.length() > 2 && !ROADMAP_STOP_WORDS.contains(term))
+            .distinct().toList();
+        Set<String> assignedIds = s.pathAssignments.stream()
+            .filter(a -> a.employeeId() == u.employeeId())
+            .map(a -> a.pathId()).collect(java.util.stream.Collectors.toSet());
+
+        Map<String, List<PathModule>> modulesByPath = new LinkedHashMap<>();
+        s.pathModules.stream().sorted(Comparator.comparingInt(PathModule::sequence))
+            .forEach(module -> modulesByPath.computeIfAbsent(module.pathId(), ignored -> new ArrayList<>()).add(module));
+
+        List<Roadmap> matching = modulesByPath.entrySet().stream()
+            .filter(entry -> terms.isEmpty() ? assignedIds.contains(entry.getKey())
+                : matchesGoal(entry.getValue(), terms, s))
+            .map(entry -> new Roadmap(entry.getKey(), entry.getValue().get(0).pathName(), entry.getValue(),
+                assignedIds.contains(entry.getKey())))
+            .sorted(Comparator.comparing(Roadmap::assigned).reversed()
+                .thenComparingInt(path -> pathPriority(path.modules(), s))
+                .thenComparing(Roadmap::name))
+            .limit(MAX_ROADMAPS).toList();
+        boolean goalMatched = !matching.isEmpty() && (!terms.isEmpty() || matching.stream().anyMatch(Roadmap::assigned));
+        if (matching.isEmpty() && !terms.isEmpty()) {
+            matching = modulesByPath.entrySet().stream()
+                .filter(entry -> assignedIds.contains(entry.getKey()))
+                .map(entry -> new Roadmap(entry.getKey(), entry.getValue().get(0).pathName(), entry.getValue(), true))
+                .limit(MAX_ROADMAPS).toList();
+        }
+
+        boolean courseraAvailable = s.courses.values().stream()
+            .anyMatch(course -> course.active() && providerPriority(course.provider()) == 2);
+        facts.add(new Fact("verifiedOnlineRatings", "unavailable"));
+        facts.add(new Fact("ratingRetrievalDate", "unavailable"));
+        facts.add(new Fact("courseraCatalogue", courseraAvailable ? "available in the current catalogue" : "no current catalogue entries"));
+        facts.add(new Fact("goalMatched", goalMatched));
+        Set<String> roadmapCourseIds = matching.stream()
+            .flatMap(path -> path.modules().stream())
+            .map(PathModule::courseId)
+            .collect(java.util.stream.Collectors.toSet());
+        List<Course> alternatives = terms.isEmpty() ? List.of() : s.courses.values().stream()
+            .filter(Course::active)
+            .filter(course -> isSupportedRoadmapProvider(course.provider()))
+            .filter(course -> terms.stream().anyMatch(term -> matchesCourse(course, term)))
+            .sorted(Comparator.comparingInt((Course course) -> providerPriority(course.provider()))
+                .thenComparing(Course::title))
+            .filter(course -> !roadmapCourseIds.contains(course.courseId()))
+            .limit(MAX_ROADMAP_COURSES).toList();
+        if (matching.isEmpty() && alternatives.isEmpty()) {
+            facts.add(new Fact("assignedPaths", assignedIds.size()));
+            return Templates.t(lang, terms.isEmpty() ? "roadmap.noneAssigned" : "roadmap.noneFound")
+                + "\n" + Templates.t(lang, "roadmap.ratingsUnavailable");
+        }
+
+        StringBuilder text = new StringBuilder(Templates.t(lang,
+            matching.isEmpty() || !goalMatched ? "roadmap.noMatch" : "roadmap.head"));
+        for (Roadmap path : matching) {
+            PathProgress.Result progress = path.assigned()
+                ? PathProgress.calculate(path.id(), u.employeeId(), path.modules(),
+                    s.activitiesByEmployee.getOrDefault(u.employeeId(), List.of()), ref)
+                : null;
+            if (progress != null) {
+                facts.add(new Fact("pathProgress", Map.of("path", path.name(), "completedMandatory",
+                    progress.completedMandatory(), "totalMandatory", progress.totalMandatory(),
+                    "percent", progress.progress() == null ? "N/A" : progress.progress().setScale(1, RoundingMode.HALF_UP))));
+                text.append("\n\n").append(Templates.f(lang, "roadmap.assignedPath", path.name(),
+                    progress.progress() == null ? Templates.t(lang, "na")
+                        : progress.progress().setScale(1, RoundingMode.HALF_UP).toPlainString(),
+                    progress.completedMandatory(), progress.totalMandatory()));
+            } else {
+                facts.add(new Fact("availablePath", path.name()));
+                text.append("\n\n").append(Templates.f(lang, "roadmap.availablePath", path.name()));
+            }
+
+            Map<String, PathProgress.ModuleStatus> progressByModule = new HashMap<>();
+            if (progress != null) {
+                progress.modules().forEach(module -> progressByModule.put(module.moduleId(), module));
+            }
+            for (PathModule module : path.modules()) {
+                Course course = s.courses.get(module.courseId());
+                String title = course == null ? module.courseId() : course.title();
+                String provider = course == null ? Templates.t(lang, "unavailable") : course.provider();
+                PathProgress.ModuleStatus moduleProgress = progressByModule.get(module.moduleId());
+                String state = moduleProgress == null ? Templates.t(lang, "roadmap.progressUnavailable")
+                    : moduleProgress.completed() ? Templates.t(lang, "roadmap.completed")
+                        : Templates.t(lang, "roadmap.notCompleted");
+                String link = course == null ? null : usableCourseUrl(course.provider(), course.externalUrl());
+                Map<String, Object> step = new LinkedHashMap<>();
+                step.put("sequence", module.sequence());
+                step.put("courseId", module.courseId());
+                step.put("title", title);
+                step.put("provider", provider);
+                step.put("mandatory", module.mandatory());
+                step.put("status", state);
+                step.put("rating", "unavailable");
+                step.put("url", link == null ? "unavailable" : link);
+                facts.add(new Fact("roadmapStep", step));
+                text.append("\n").append(Templates.f(lang, "roadmap.step", module.sequence(), title, provider,
+                    Templates.t(lang, module.mandatory() ? "roadmap.mandatory" : "roadmap.optional"), state,
+                    link == null ? Templates.t(lang, "roadmap.linkUnavailable") : link));
+            }
+        }
+
+        if (!alternatives.isEmpty()) {
+            text.append("\n\n").append(Templates.t(lang, "roadmap.catalogueOptions"));
+            for (Course course : alternatives) {
+                String link = usableCourseUrl(course.provider(), course.externalUrl());
+                Map<String, Object> option = new LinkedHashMap<>();
+                option.put("courseId", course.courseId());
+                option.put("title", course.title());
+                option.put("provider", course.provider());
+                option.put("rating", "unavailable");
+                option.put("url", link == null ? "unavailable" : link);
+                facts.add(new Fact("catalogueCourse", option));
+                text.append("\n• ").append(course.title()).append(" — ").append(course.provider())
+                    .append(" — ").append(link == null ? Templates.t(lang, "roadmap.linkUnavailable") : link)
+                    .append(" — ").append(Templates.t(lang, "roadmap.ratingUnavailable"));
+            }
+        }
+        text.append("\n\n").append(Templates.t(lang, "roadmap.ratingsUnavailable"));
+        return text.toString();
+    }
+
+    private static boolean matchesGoal(List<PathModule> modules, List<String> terms, Snapshot s) {
+        return modules.stream().anyMatch(module -> {
+            Course course = s.courses.get(module.courseId());
+            String haystack = normalize(module.pathName() + " " + module.moduleId() + " "
+                + (course == null ? "" : Objects.toString(course.title(), "") + " "
+                    + Objects.toString(course.category(), "") + " " + Objects.toString(course.description(), "")));
+            return terms.stream().anyMatch(haystack::contains);
+        });
+    }
+
+    private static boolean matchesCourse(Course course, String term) {
+        String haystack = normalize(Objects.toString(course.title(), "") + " "
+            + Objects.toString(course.category(), "") + " " + Objects.toString(course.description(), ""));
+        return haystack.contains(term);
+    }
+
+    private static boolean isSupportedRoadmapProvider(String provider) {
+        String normalized = Objects.toString(provider, "").toLowerCase(Locale.ROOT);
+        return normalized.contains("linkedin") || normalized.contains("pluralsight") || normalized.contains("coursera");
+    }
+
+    private static int pathPriority(List<PathModule> modules, Snapshot s) {
+        return modules.stream().map(module -> s.courses.get(module.courseId()))
+            .filter(Objects::nonNull).mapToInt(course -> providerPriority(course.provider())).min().orElse(3);
+    }
+
+    private static int providerPriority(String provider) {
+        String normalized = Objects.toString(provider, "").toLowerCase(Locale.ROOT);
+        if (normalized.contains("linkedin")) {
+            return 0;
+        }
+        if (normalized.contains("pluralsight")) {
+            return 1;
+        }
+        if (normalized.contains("coursera")) {
+            return 2;
+        }
+        return 3;
+    }
+
+    static String usableCourseUrl(String provider, String url) {
+        if (url == null || url.isBlank()) {
+            return null;
+        }
+        try {
+            URI uri = URI.create(url);
+            String host = uri.getHost();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null) {
+                return null;
+            }
+            String normalizedHost = host.toLowerCase(Locale.ROOT);
+            String normalizedProvider = Objects.toString(provider, "").toLowerCase(Locale.ROOT);
+            boolean providerHost = normalizedProvider.contains("linkedin")
+                ? normalizedHost.equals("linkedin.com") || normalizedHost.endsWith(".linkedin.com")
+                : normalizedProvider.contains("pluralsight")
+                    ? normalizedHost.equals("pluralsight.com") || normalizedHost.endsWith(".pluralsight.com")
+                    : normalizedProvider.contains("coursera")
+                        && (normalizedHost.equals("coursera.org") || normalizedHost.endsWith(".coursera.org"));
+            return providerHost ? uri.toString() : null;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private String personStatus(EmployeeResult r, Snapshot s, String lang, List<Fact> facts, boolean self) {

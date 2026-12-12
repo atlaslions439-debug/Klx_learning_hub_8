@@ -4,3 +4,64 @@
 @use 'styles/tokens';
 @use 'styles/base';
 @use 'styles/components';
+
+.agent-launcher {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + 48px);
+  z-index: var(--z-toast);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-comfort);
+  padding: 0 var(--space-4);
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-2);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+
+.agent-launcher:hover { background: var(--color-primary-hover); }
+.agent-launcher:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.agent-launcher__icon { width: 20px; height: 20px; flex: 0 0 auto; }
+
+.agent-dialog {
+  position: fixed;
+  inset: auto var(--space-4) var(--space-4) auto;
+  width: min(440px, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  max-height: min(80dvh, 720px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+}
+
+.agent-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.agent-dialog::backdrop { background: rgb(0 26 46 / 0.48); }
+.agent-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); border-bottom: 1px solid var(--color-border-subtle); }
+.agent-dialog__header h2 { margin: 0; font-size: var(--fs-lg); }
+.agent-dialog__header p { margin: var(--space-1) 0 0; color: var(--color-text-secondary); font-size: var(--fs-sm); }
+.agent-dialog klx-assistant-panel { display: block; min-height: 0; padding: var(--space-4); overflow: auto; }
+
+@media (max-width: 600px) {
+  .agent-dialog {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 90dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .agent-launcher { border: 2px solid ButtonText; }
+  .agent-dialog { border: 2px solid CanvasText; }
+}

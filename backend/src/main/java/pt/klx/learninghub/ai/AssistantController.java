@@ -18,7 +18,10 @@ import pt.klx.learninghub.shared.security.CurrentUser;
 @RequestMapping("/api/v1/assistant")
 public class AssistantController {
 
-    public record Question(@NotBlank @Size(max = 1000) String question, @Pattern(regexp = "en|fr|pt") String language) {
+    public record Question(@NotBlank @Size(max = 1000) String question,
+                           @Pattern(regexp = "en|fr|pt") String language,
+                           @Pattern(regexp = "GENERAL|TEAM_DASHBOARD|APPROVALS|LEARNING_PATHS|KPI_DASHBOARD")
+                           String pageContext) {
     }
 
     private final AssistantService assistant;
@@ -38,6 +41,6 @@ public class AssistantController {
 
     @PostMapping("/ask")
     public AssistantService.Answer ask(@Valid @RequestBody Question q) {
-        return assistant.ask(CurrentUser.get(), q.question(), q.language());
+        return assistant.ask(CurrentUser.get(), q.question(), q.language(), q.pageContext());
     }
 }

@@ -1,27 +1,26 @@
-// KLX Learning Hub design tokens - source of truth: documentation/DESIGN_SYSTEM.md §4.
+// Reference-inspired palette: violet #5B55E8, navy #1B2741, pale blue #F4F7FC.
 // Components use semantic tokens only (never raw hex).
-// Extracted brand values: teal #007D8D, navy #153447 / #00223B, cyan #21DFEA, surface #F1F8F9.
 
 @mixin light-tokens {
   color-scheme: light;
-  --color-bg: #F7FAFB;
+  --color-bg: #F4F7FC;
   --color-surface: #FFFFFF;
-  --color-surface-subtle: var(--klx-teal-050);
+  --color-surface-subtle: var(--klx-violet-050);
   --color-surface-raised: #FFFFFF;
-  --color-chrome: var(--klx-navy-900);
-  --color-chrome-text: #FFFFFF;
-  --color-chrome-text-muted: #B9CCD6;
+  --color-chrome: #FFFFFF;
+  --color-chrome-text: var(--klx-navy-900);
+  --color-chrome-text-muted: var(--klx-slate-600);
   --color-text-primary: var(--klx-ink-900);
   --color-text-secondary: var(--klx-slate-600);
   --color-text-on-primary: #FFFFFF;
-  --color-primary: var(--klx-teal-500);
-  --color-primary-hover: var(--klx-teal-600);
-  --color-primary-active: var(--klx-teal-700);
-  --color-primary-soft: var(--klx-teal-050);
-  --color-border-subtle: var(--klx-teal-150);
-  --color-border-control: var(--klx-slate-500);
-  --color-focus: var(--klx-teal-500);
-  --color-ai: var(--klx-teal-500);
+  --color-primary: var(--klx-violet-600);
+  --color-primary-hover: var(--klx-violet-700);
+  --color-primary-active: #3935B8;
+  --color-primary-soft: var(--klx-violet-050);
+  --color-border-subtle: #E1E7F2;
+  --color-border-control: #7D899F;
+  --color-focus: var(--klx-violet-600);
+  --color-ai: var(--klx-violet-600);
 
   --color-success: #1A7F5A;    --color-success-fill: #1A7F5A;    --color-success-soft: #E6F4EE;
   --color-warning: #8A5A00;    --color-warning-fill: #E0A100;    --color-warning-soft: #FDF4DC;
@@ -30,34 +29,34 @@
   --color-neutral: #567282;    --color-neutral-fill: #8A9BA4;    --color-neutral-soft: #EEF2F4;
 
   // Chart series: validated palette (max 3 series).
-  --series-1: #0097A7; --series-2: #E0742A; --series-3: #6A4CE2;
-  --chart-grid: #E3EDF0; --chart-axis: #567282;
+  --series-1: #5B55E8; --series-2: #3974D8; --series-3: #E58B5B;
+  --chart-grid: #E2E8F3; --chart-axis: #65728A;
 
-  --shadow-1: 0 1px 2px rgb(21 52 71 / 0.06), 0 1px 3px rgb(21 52 71 / 0.08);
-  --shadow-2: 0 4px 12px rgb(21 52 71 / 0.10);
-  --shadow-3: 0 12px 32px rgb(21 52 71 / 0.16);
+  --shadow-1: 0 1px 2px rgb(27 39 65 / 0.06), 0 1px 3px rgb(27 39 65 / 0.08);
+  --shadow-2: 0 4px 12px rgb(27 39 65 / 0.10);
+  --shadow-3: 0 12px 32px rgb(27 39 65 / 0.16);
 }
 
 @mixin dark-tokens {
   color-scheme: dark;
-  --color-bg: var(--klx-navy-900);
+  --color-bg: #111A30;
   --color-surface: var(--klx-navy-800);
   --color-surface-subtle: var(--klx-navy-700);
-  --color-surface-raised: #0E3352;
+  --color-surface-raised: #263351;
   --color-chrome: var(--klx-navy-950);
   --color-chrome-text: #FFFFFF;
-  --color-chrome-text-muted: #9DB7C3;
-  --color-text-primary: #E6F1F4;
-  --color-text-secondary: #9DB7C3;
-  --color-text-on-primary: var(--klx-navy-900);
-  --color-primary: var(--klx-cyan-400);
-  --color-primary-hover: var(--klx-cyan-300);
-  --color-primary-active: var(--klx-cyan-200);
-  --color-primary-soft: #0F3A55;
-  --color-border-subtle: var(--klx-navy-600);
-  --color-border-control: #5E87A0;
-  --color-focus: var(--klx-cyan-400);
-  --color-ai: var(--klx-cyan-400);
+  --color-chrome-text-muted: #B3BED5;
+  --color-text-primary: #F1F3FF;
+  --color-text-secondary: #B3BED5;
+  --color-text-on-primary: #171D3C;
+  --color-primary: #A49FFF;
+  --color-primary-hover: #B9B5FF;
+  --color-primary-active: #CDC9FF;
+  --color-primary-soft: #302F59;
+  --color-border-subtle: #364361;
+  --color-border-control: #74809A;
+  --color-focus: #B9B5FF;
+  --color-ai: #A49FFF;
 
   --color-success: #5FD38F;    --color-success-fill: #2E9E6E;    --color-success-soft: #0F3B36;
   --color-warning: #F2B84B;    --color-warning-fill: #C68A00;    --color-warning-soft: #3A3420;
@@ -65,8 +64,8 @@
   --color-unresolved: #B3A8F0; --color-unresolved-fill: #8E80D8; --color-unresolved-soft: #26284F;
   --color-neutral: #9DB7C3;    --color-neutral-fill: #6F8794;    --color-neutral-soft: #173B55;
 
-  --series-1: #1AA7B3; --series-2: #D9732E; --series-3: #9180E8;
-  --chart-grid: #1F4A68; --chart-axis: #9DB7C3;
+  --series-1: #A49FFF; --series-2: #6FA5FF; --series-3: #F2A477;
+  --chart-grid: #34425F; --chart-axis: #B3BED5;
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-2: 0 4px 12px rgb(0 0 0 / 0.45);
@@ -75,15 +74,14 @@
 
 :root {
   // ---- primitive palette ----
-  --klx-teal-500: #007D8D; --klx-teal-600: #00646F; --klx-teal-700: #00535C;
-  --klx-teal-050: #F1F8F9; --klx-teal-100: #D0E5E8; --klx-teal-150: #CCE0E5;
-  --klx-cyan-400: #21DFEA; --klx-cyan-300: #5BE8F0; --klx-cyan-200: #9AF1F5;
-  --klx-navy-950: #001A2E; --klx-navy-900: #00223B; --klx-navy-800: #0A2B45;
-  --klx-navy-700: #11385A; --klx-navy-600: #1F4A68; --klx-ink-900: #153447;
-  --klx-slate-600: #567282; --klx-slate-500: #5F8494; --klx-slate-400: #7195A5;
+  --klx-violet-050: #F0F1FF; --klx-violet-100: #E4E5FF;
+  --klx-violet-500: #706BF4; --klx-violet-600: #5B55E8; --klx-violet-700: #4944D4;
+  --klx-navy-950: #111A30; --klx-navy-900: #1B2741; --klx-navy-800: #222F4D;
+  --klx-navy-700: #2C3A59; --klx-navy-600: #3B4A69; --klx-ink-900: #1B2741;
+  --klx-slate-600: #65728A; --klx-slate-500: #8793A9; --klx-slate-400: #AAB4C6;
 
   // ---- typography ----
-  --font-sans: "Inter Variable", "Inter", Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-sans: "Inter Variable", "Inter", "Poppins", Arial, "Helvetica Neue", Helvetica, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.125rem;
   --fs-xl: 1.375rem; --fs-2xl: 1.75rem; --fs-3xl: 2.25rem;

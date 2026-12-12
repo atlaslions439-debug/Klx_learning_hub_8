@@ -20,7 +20,10 @@ import { StatusBar } from '../../shared/viz/charts';
         <h1>{{ 'team.title' | transloco }}</h1>
         <p>{{ 'team.subtitle' | transloco }}</p>
       </div>
+    <div class="row">
+      <a class="btn" routerLink="/kpis">{{ 'team.kpis' | transloco }}</a>
       <a class="btn btn--primary" routerLink="/assistant">{{ 'nav.assistant' | transloco }}</a>
+    </div>
     </div>
 
     @if (view(); as v) {
@@ -31,6 +34,8 @@ import { StatusBar } from '../../shared/viz/charts';
           <klx-kpi [label]="'compliance.obligationRate' | transloco" [value]="v.summary.obligationRate | rate"
                    [detail]="v.summary.obligationRate.numerator + ' / ' + v.summary.obligationRate.denominator" />
           <klx-kpi [label]="'team.active' | transloco" [value]="v.summary.activeHeadcount + ''" />
+          <klx-kpi [label]="'status.AT_RISK' | transloco" [value]="(v.summary.employeeStatus['AT_RISK'] ?? 0) + ''" />
+          <klx-kpi [label]="'status.NON_COMPLIANT' | transloco" [value]="(v.summary.employeeStatus['NON_COMPLIANT'] ?? 0) + ''" />
         </div>
 
         <section class="card">

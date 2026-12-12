@@ -62,7 +62,8 @@
   "login": {
     "title": "Connexion", "intro": "Sessions de démonstration — aucun mot de passe requis.",
     "expired": "Session expirée — veuillez vous reconnecter.",
-    "demoTitle": "Accès rapide", "demoNote": "Choisissez un rôle pour explorer la plateforme.",
+    "demoTitle": "Accès rapide", "demoNote": "Cliquez sur un profil pour vous connecter avec ce rôle.",
+    "demoOffline": "Le serveur est indisponible. Les profils sont affichés, mais la connexion nécessite le serveur.",
     "roleDesc": {
       "EMPLOYEE": "Voir les obligations, s'inscrire, enregistrer des certifications.",
       "MANAGER": "Consulter votre équipe, rappeler, recommander.",
@@ -77,6 +78,7 @@
     "goHome": "Retour à l'accueil",
     "error.forbidden": "Accès refusé.",
     "error.network": "Erreur réseau — vérifiez votre connexion.",
+    "error.backend_unavailable": "Le serveur de la plateforme est indisponible. Démarrez le serveur et la base de données, puis réessayez.",
     "error.unexpected": "Une erreur est survenue.",
     "error.not_found": "Introuvable.",
     "error.conflict": "Conflit — l'élément a été modifié. Actualisez et réessayez.",
@@ -119,14 +121,14 @@
     "platformsNote": "L'accès aux plateformes est dérivé des données d'apprentissage et des droits.",
     "associated": "Associé ({{rows}} lignes)", "notAssociated": "Non associé",
     "unknown": "Inconnu",
-    "historyNote": "{{count}} activités d'apprentissage enregistrées.",
-    "nextDeadline": "Prochaine échéance"
+    "historyNote": "{{count}} activités d'apprentissage enregistrées."
   },
   "team": {
-    "title": "Mon équipe", "subtitle": "Statut de conformité de vos collaborateurs directs.",
+    "title": "Tableau de bord de l'équipe", "subtitle": "Statut de conformité de vos collaborateurs directs.",
     "active": "Actifs", "compositionCaption": "Statut des {{total}} membres",
     "members": "Membres de l'équipe", "atRisk": "À risque", "overdue": "En retard",
-    "remind": "Rappeler", "reminded": "Rappel envoyé à {{name}} ({{count}} en attente)."
+    "remind": "Rappeler", "reminded": "Rappel envoyé à {{name}} ({{count}} en attente).",
+    "kpis": "Indicateurs détaillés de l'équipe"
   },
   "company": {
     "title": "Entreprise", "subtitle": "Vue d'ensemble de la conformité de l'organisation.",
@@ -168,6 +170,13 @@
     "justification": "Justification", "sequenceNote": "Ordre d'approbation : Manager → Formation → Finance (payant uniquement).",
     "approve": "Approuver", "reject": "Rejeter", "paid": "Payant",
     "implemented": "Mise en œuvre",
+    "learningEvidenceTitle": "Revue de l'historique de formation",
+    "learningEvidenceNotice": "Éléments factuels uniquement. Aucune recommandation d'approbation n'est configurée ; utilisez le processus d'approbation existant.",
+    "learningEvidenceRecords": "Activités de formation enregistrées : {{count}}.",
+    "learningEvidenceCompleted": "Activités terminées : {{count}}.",
+    "learningEvidenceHours": "Heures observées : {{hours}}.",
+    "learningEvidenceMissingHours": "Activités sans durée renseignée : {{count}}.",
+    "learningEvidenceLatest": "Dernière date d'activité enregistrée : {{date}}.",
     "waitingFor": "En attente de {{role}}",
     "decision": { "APPROVED": "Approuvé", "REJECTED": "Rejeté" }
   },
@@ -269,17 +278,21 @@
     "insights": "Analyses IA", "insightsNote": "Interrogez le copilote sur ces indicateurs."
   },
   "assistant": {
-    "title": "Copilote d'apprentissage", "subtitle": "Posez des questions sur la conformité, la formation et vos données.",
+    "title": "Klx_agent", "subtitle": "Posez des questions sur la conformité, la formation et vos données autorisées.",
+    "agentDescription": "Une aide adaptée à votre rôle sur les formations, échéances et la conformité.",
+    "openAgent": "Ouvrir l'assistant Klx_agent", "closeAgent": "Fermer Klx_agent",
+    "openCourseLink": "Ouvrir le lien du cours dans un nouvel onglet : {{url}}",
     "disclaimer": "Les réponses sont basées sur les données actuelles. Les réponses générées par l'IA sont clairement identifiées et vérifiées.",
     "conversation": "Conversation", "you": "Vous",
     "question": "Votre question", "hint": "Max 1 000 caractères. Entrée pour envoyer, Maj+Entrée pour un saut de ligne.",
     "ask": "Demander", "thinking": "Réflexion…", "answerReady": "Réponse prête.",
     "suggestions": "Questions suggérées",
     "refused": "Refusé", "aiGenerated": "Généré par l'IA", "ruleBased": "Basé sur les règles",
-    "scope": { "SELF": "Données personnelles", "TEAM": "Équipe", "COMPANY": "Entreprise" },
+    "scope": { "SELF": "Données personnelles", "TEAM": "Équipe", "DIRECT_REPORTS": "Collaborateurs directs", "COMPANY": "Entreprise" },
     "injectionFlag": "⚠ Entrée inhabituelle détectée — la réponse utilise uniquement des données vérifiées.",
     "aiFallback": "La reformulation IA n'a pas été utilisée", "noAiConfigured": "Aucun modèle IA configuré — réponses basées sur les règles.",
     "verifiedFigures": "Données vérifiées ({{count}})", "fact": "Fait", "value": "Valeur",
-    "kpiQuestion": "Quels sont les points clés de ces indicateurs ?"
+    "kpiQuestion": "Quels sont les points clés de ces indicateurs ?",
+    "roadmapQuestion": "Créez un parcours pour mon objectif de certification"
   }
 }

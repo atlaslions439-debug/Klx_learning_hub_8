@@ -118,7 +118,7 @@ import { AssistantPanel } from '../assistant/assistant-panel';
         <section class="card">
           <h2>{{ 'kpi.insights' | transloco }}</h2>
           <p class="muted small">{{ 'kpi.insightsNote' | transloco }}</p>
-          <klx-assistant-panel [preset]="'assistant.kpiQuestion' | transloco" [compact]="true" />
+          <klx-assistant-panel [preset]="'assistant.kpiQuestion' | transloco" [compact]="true" [pageContext]="'KPI_DASHBOARD'" />
         </section>
       </div>
     } @else if (!error()) {

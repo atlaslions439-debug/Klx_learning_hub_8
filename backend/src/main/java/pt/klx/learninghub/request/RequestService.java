@@ -3,6 +3,7 @@ package pt.klx.learninghub.request;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +18,7 @@ import pt.klx.learninghub.request.RequestState.Derived;
 import pt.klx.learninghub.request.RequestState.State;
 import pt.klx.learninghub.shared.DataVersion;
 import pt.klx.learninghub.shared.api.ApiException;
+import pt.klx.learninghub.shared.model.Model.Activity;
 import pt.klx.learninghub.shared.model.Model.Certification;
 import pt.klx.learninghub.shared.model.Model.Course;
 import pt.klx.learninghub.shared.model.Model.Decision;
@@ -35,12 +37,16 @@ public class RequestService {
     public record DecisionDto(int sequence, String role, String decision, LocalDate decisionDate, String actor) {
     }
 
+    public record LearningEvidence(int activityRecords, int completedActivities, BigDecimal observedHours,
+                                   int recordsMissingHours, LocalDate latestActivityDate) {
+    }
+
     /** Finance sees only what a paid approval needs: no learning history. */
     public record RequestDto(String id, long employeeId, String employeeName, String courseId, String courseTitle,
                              String certificationId, String certificationName, LocalDate requestDate,
                              BigDecimal costEur, BigDecimal durationHours, String justification, String costCentre,
                              String state, String nextRole, List<String> stages, List<DecisionDto> decisions,
-                             boolean paid, boolean implemented, String seededState) {
+                             boolean paid, boolean implemented, String seededState, LearningEvidence learningEvidence) {
     }
 
     public record NewRequest(String courseId, String certificationId, BigDecimal costEur, BigDecimal durationHours,
@@ -113,7 +119,7 @@ public class RequestService {
                 Map.of("requestId", id, "employee", e.fullName(), "stage", "MANAGER"), "/approvals", "P:" + id + ":1");
         }
         version.bump();
-        return find(id).orElseThrow();
+        return find(id, false).orElseThrow();
     }
 
     /** Applies one decision at the current stage, by an actor entitled to that stage. */
@@ -166,7 +172,7 @@ public class RequestService {
             }
         }
         version.bump();
-        return find(requestId).orElseThrow();
+        return find(requestId, u.role() == AppRole.MANAGER).orElseThrow();
     }
 
     public boolean canActOnStage(CurrentUser u, Snapshot s, Request r, String stage) {
@@ -199,7 +205,7 @@ public class RequestService {
             if (Parse.text(stateFilter) != null && !d.state().name().equalsIgnoreCase(stateFilter)) {
                 continue;
             }
-            out.add(dto(s, r, u.role() == AppRole.FINANCE));
+            out.add(dto(s, r, u.role() == AppRole.FINANCE, u.role() == AppRole.MANAGER));
         }
         return out;
     }
@@ -210,7 +216,7 @@ public class RequestService {
         if (!canView(u, s, r)) {
             throw ApiException.forbidden();
         }
-        return dto(s, r, u.role() == AppRole.FINANCE);
+        return dto(s, r, u.role() == AppRole.FINANCE, u.role() == AppRole.MANAGER);
     }
 
     boolean canView(CurrentUser u, Snapshot s, Request r) {
@@ -269,7 +275,7 @@ public class RequestService {
         return jdbc.queryForList("SELECT employee_id FROM approver_config WHERE approval_role = ?", Long.class, role);
     }
 
-    private java.util.Optional<RequestDto> find(String id) {
+    private java.util.Optional<RequestDto> find(String id, boolean includeLearningEvidence) {
         // Read-your-writes inside the transaction: load the row and decisions directly.
         List<Request> list = jdbc.query("SELECT * FROM training_request WHERE id = ?", (rs, i) -> new Request(
             rs.getString("id"), rs.getLong("employee_id"), rs.getString("course_id"), rs.getString("certification_id"),
@@ -278,10 +284,10 @@ public class RequestService {
             jdbc.query("SELECT * FROM approval_decision WHERE request_id = ? ORDER BY sequence", (r2, j) -> new Decision(
                 r2.getString("request_id"), r2.getInt("sequence"), r2.getString("approval_role"), r2.getString("decision"),
                 r2.getDate("decision_date").toLocalDate(), r2.getString("actor")), id)), id);
-        return list.stream().findFirst().map(r -> dto(snapshots.get(), r, false));
+        return list.stream().findFirst().map(r -> dto(snapshots.get(), r, false, includeLearningEvidence));
     }
 
-    private RequestDto dto(Snapshot s, Request r, boolean financeView) {
+    private RequestDto dto(Snapshot s, Request r, boolean financeView, boolean managerView) {
         Derived d = RequestState.derive(r);
         Employee e = s.employees.get(r.employeeId());
         Course c = r.courseId() == null ? null : s.courses.get(r.courseId());
@@ -289,11 +295,28 @@ public class RequestService {
             : s.certifications.stream().filter(x -> x.id().equals(r.certificationId())).findFirst().orElse(null);
         boolean implemented = s.activities.stream().anyMatch(a -> r.id().equals(a.requestId())
             && (a.completed() || (a.progress() != null && a.progress().signum() > 0) || (a.hours() != null && a.hours().signum() > 0)));
+        LearningEvidence learningEvidence = managerView && r.paid() && d.state() == State.PENDING
+            && "MANAGER".equals(d.nextRole())
+                ? summarizeLearningHistory(s.activitiesByEmployee.getOrDefault(r.employeeId(), List.of())) : null;
         List<DecisionDto> ds = r.decisions().stream().map(x -> new DecisionDto(x.sequence(), x.role(), x.decision(),
             x.decisionDate(), x.actor() == null ? "role-level seeded decision" : x.actor())).toList();
         return new RequestDto(r.id(), r.employeeId(), e == null ? null : e.fullName(), r.courseId(),
             c == null ? null : c.title(), r.certificationId(), cert == null ? null : cert.name(), r.requestDate(),
             r.costEur(), r.durationHours(), r.justification(), r.costCentre(), d.state().name(), d.nextRole(),
-            d.stages(), ds, r.paid(), !financeView && implemented, r.seededState());
+            d.stages(), ds, r.paid(), !financeView && implemented, r.seededState(), learningEvidence);
+    }
+
+    static LearningEvidence summarizeLearningHistory(List<Activity> activities) {
+        int missingHours = (int) activities.stream().filter(activity -> activity.hours() == null).count();
+        BigDecimal knownHours = activities.stream().map(Activity::hours).filter(hours -> hours != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        LocalDate latestActivityDate = activities.stream()
+            .map(activity -> activity.activityDate() != null ? activity.activityDate() : activity.completionDate())
+            .filter(date -> date != null)
+            .max(Comparator.naturalOrder()).orElse(null);
+        int completedActivities = (int) activities.stream()
+            .filter(activity -> activity.completed() || activity.completionDate() != null).count();
+        BigDecimal observedHours = missingHours == activities.size() ? null : knownHours;
+        return new LearningEvidence(activities.size(), completedActivities, observedHours, missingHours, latestActivityDate);
     }
 }

@@ -7,11 +7,10 @@
 
 ## 0. Summary
 
-- **Direction**: "Calm control". A quiet, data-dense enterprise workspace built on the two colours the official KLX Hackathon 2026 material actually uses:
-  - **KLX teal `#007D8D`** for actions and emphasis;
-  - **deep navy `#153447` / `#00223B`** for text and the navigation chrome;
-  - **brand cyan `#21DFEA`** reserved for focus and AI moments in dark surfaces.
-- **No generic SaaS blue/purple.** Status colours are a separate, colour-blind-validated set, always paired with an icon and a word.
+- **Direction**: use the user-provided assistant UI as the visual reference: white surfaces and navigation, pale-blue workspace (`#F4F7FC`), navy text (`#1B2741`), and violet actions (`#5B55E8`).
+- This is a requested product UI direction, **not an official KLX brand palette**. The official teal/navy/cyan assets documented in §1 remain unmodified and are not recoloured.
+- Typography remains the existing self-hosted **Inter** family for consistent rendering and no external font dependency. The screenshot guides the type scale and hierarchy; it does not establish a new official typeface.
+- Status colours remain semantic, distinct from the violet action colour, and always paired with an icon and a text label.
 - **Three things the jury should remember**:
   1. Every number can be explained down to its source row (explainable compliance).
   2. The AI shows its verified figures and visibly refuses out-of-scope requests.
@@ -69,9 +68,9 @@ The brief lists dashboard ideas "to validate against the actual requirements". R
 ## 3. Brand identity & visual direction
 
 ### 3.1 Philosophy
-**Trust, clarity, control.** Navy chrome frames a light, airy workspace. Teal marks the one primary action per view. Colour is reserved for meaning (status, selection, focus); everything else is neutral.
+**Trust, clarity, control.** White chrome frames a pale-blue workspace with navy text. Violet marks primary actions, selection, and focus; status colours remain separate and semantic.
 - **Do**: generous whitespace, a strict 4-px grid, left-aligned text, tabular numerals for figures, and one accent per region.
-- **Don't**: gradients on surfaces, glassmorphism, decorative illustrations, more than one chart per question, or animation that carries meaning.
+- **Don't**: treat the screenshot palette as official KLX branding; use gradients on surfaces, glassmorphism, decorative illustrations, more than one chart per question, or animation that carries meaning.
 
 The banner's glow/network imagery may appear **once**, on the login screen, as the official banner image. It is never imitated in the UI.
 
@@ -79,18 +78,20 @@ The banner's glow/network imagery may appear **once**, on the login screen, as t
 
 | Role | Light | Dark | Origin |
 |---|---|---|---|
-| Brand primary (actions, links, selection) | `#007D8D` | `#21DFEA` | Extracted (diagrams / banner) |
-| Primary hover/pressed | `#00646F` / `#00535C` | `#5BE8F0` / `#9AF1F5` | Proposed (tonal steps) |
-| Navy chrome (sidebar, app bar in dark) | `#00223B` | `#001A2E` | Extracted (banner) / Proposed |
-| Text primary | `#153447` | `#E6F1F4` | Extracted / Proposed |
-| Text secondary | `#567282` | `#9DB7C3` | Extracted / Proposed |
-| Background (app) | `#F7FAFB` | `#00223B` | Proposed / Extracted |
-| Surface (cards, tables) | `#FFFFFF` | `#0A2B45` | — / Proposed |
-| Surface subtle (headers, zebra, selected row) | `#F1F8F9` | `#11385A` | Extracted / Proposed |
-| Border subtle (dividers) | `#CCE0E5` | `#1F4A68` | Extracted / Proposed |
-| Border control (inputs; ≥ 3:1) | `#5F8494` | `#5E87A0` | Proposed (derived from `#7195A5`) |
-| Focus ring | `#007D8D` + 2-px white gap | `#21DFEA` | Extracted |
-| AI accent (AI panel edge, AI badge) | `#007D8D` | `#21DFEA` | Extracted (banner cyan = "intelligence") |
+| Brand primary (actions, links, selection) | `#5B55E8` | `#A49FFF` | User-provided UI reference |
+| Primary hover/pressed | `#4944D4` / `#3935B8` | `#B9B5FF` / `#CDC9FF` | Theme tonal steps |
+| Chrome (navigation and app bar) | `#FFFFFF` | `#111A30` | User-provided UI reference / dark theme |
+| Text primary | `#1B2741` | `#F1F3FF` | User-provided UI reference / dark theme |
+| Text secondary | `#65728A` | `#B3BED5` | Proposed, contrast checked |
+| Background (app) | `#F4F7FC` | `#111A30` | User-provided UI reference / dark theme |
+| Surface (cards, tables) | `#FFFFFF` | `#222F4D` | User-provided UI reference / dark theme |
+| Surface subtle (headers, selection) | `#F0F1FF` | `#2C3A59` | Violet tint / dark theme |
+| Border subtle (dividers) | `#E1E7F2` | `#364361` | Proposed; decorative |
+| Border control (inputs; ≥ 3:1) | `#7D899F` | `#74809A` | Proposed, contrast checked |
+| Focus ring | `#5B55E8` | `#B9B5FF` | Violet focus with a surface gap |
+| AI accent (AI panel edge, AI badge) | `#5B55E8` | `#A49FFF` | User-provided UI reference |
+
+The palette above describes the current app theme. Official KLX colours and logo assets in §1 are preserved as supplied; using this UI palette does not imply a change to official brand guidance.
 
 **Status (reserved, never reused as series colours)** [Proposed, validated §10]:
 
@@ -109,17 +110,17 @@ Badges always show **icon + localized label**. The colour is redundant, never th
 
 | Pair | Ratio | Requirement |
 |---|---|---|
-| Text `#153447` on `#FFFFFF` / on `#F1F8F9` | 13.01 / 12.10 | ≥ 4.5 ✔ |
-| Text-2 `#567282` on `#FFFFFF` / on `#F1F8F9` | 5.09 / 4.74 | ≥ 4.5 ✔ |
-| White on primary `#007D8D` (button) / hover `#00646F` | 4.86 / 6.88 | ≥ 4.5 ✔ |
-| Link `#007D8D` on white | 4.86 | ≥ 4.5 ✔ |
-| Input border `#5F8494` on white | 4.03 | ≥ 3 (non-text) ✔ |
+| Text `#1B2741` on `#FFFFFF` / on `#F4F7FC` | 14.86 / 13.84 | ≥ 4.5 ✔ |
+| Text-2 `#65728A` on `#FFFFFF` / on `#F4F7FC` | 4.85 / 4.52 | ≥ 4.5 ✔ |
+| White on primary `#5B55E8` (button) / hover `#4944D4` | 5.37 / 6.86 | ≥ 4.5 ✔ |
+| Link `#5B55E8` on white | 5.37 | ≥ 4.5 ✔ |
+| Input border `#7D899F` on white / pale background | 3.53 / 3.29 | ≥ 3 (non-text) ✔ |
 | Status text light: success / warning / danger / unresolved | 4.97 / 5.93 / 6.54 / 7.00 | ≥ 4.5 ✔ |
-| Dark text `#E6F1F4` on `#00223B` / on `#0A2B45` | 14.13 / 12.64 | ✔ |
-| Dark text-2 `#9DB7C3` on `#0A2B45` | 6.92 | ✔ |
-| Dark button text `#00223B` on `#21DFEA` | 9.91 | ✔ |
-| Dark link/focus `#21DFEA` on `#0A2B45` | 8.87 | ✔ |
-| Dark input border `#5E87A0` on `#0A2B45` | 3.77 | ≥ 3 ✔ |
+| Dark text `#F1F3FF` on `#111A30` / on `#222F4D` | 15.65 / 12.01 | ≥ 4.5 ✔ |
+| Dark text-2 `#B3BED5` on `#222F4D` | 7.11 | ≥ 4.5 ✔ |
+| Dark button text `#171D3C` on `#A49FFF` | 7.03 | ≥ 4.5 ✔ |
+| Dark link/focus `#B9B5FF` on `#222F4D` | 7.03 | ≥ 4.5 ✔ |
+| Dark input border `#74809A` on `#222F4D` | 3.35 | ≥ 3 (non-text) ✔ |
 | Dark status text: success / warning / danger / unresolved | 7.75 / 8.12 / 6.37 / 6.77 | ✔ |
 | White on sidebar `#00223B` | 16.25 | ✔ |
 | Divider `#CCE0E5` on white | 1.37 | Decorative only; never the sole boundary of a control |
@@ -128,7 +129,7 @@ Badges always show **icon + localized label**. The colour is redundant, never th
 
 ## 4. Design tokens (CSS custom properties)
 
-File: `frontend/src/styles/tokens.css`. Components reference **semantic** tokens only, never raw hex.
+Source of truth: `frontend/src/styles/_tokens.scss`. Components reference **semantic** tokens only, never raw hex. The CSS sample below is a historical snapshot of the original teal theme and is retained for the Phase 1/2 design record; do not copy it into the current application. Use the SCSS source for the active values.
 
 ```css
 :root {
@@ -249,9 +250,9 @@ File: `frontend/src/styles/tokens.css`. Components reference **semantic** tokens
 | Token | Size / line height / weight | Use |
 |---|---|---|
 | Display | 36/44, 700 | Hero number in KPI tiles only |
-| H1 | 28/36, 600 | Page title (one per page) |
-| H2 | 22/30, 600 | Section |
-| H3 | 18/26, 600 | Card title |
+| H1 | 36/43, 700 | Page title (one per page) |
+| H2 | 22/26, 600 | Section |
+| H3 | 18/22, 600 | Card title |
 | Body | 16/24, 400 | Default (never smaller for paragraphs) |
 | Body-sm | 14/20, 400 | Table cells, helper text |
 | Caption | 12/16, 500 | Labels on charts, metadata (sparingly) |
@@ -267,7 +268,7 @@ Base: **Angular CDK** (a11y `FocusTrap`, `LiveAnnouncer`, `FocusMonitor`, overla
 
 | Component | Purpose | Visual | Interaction & keyboard | Loading | Error | Responsive |
 |---|---|---|---|---|---|---|
-| **Button** (primary / secondary / tertiary / danger / icon) | Actions | Height 40 (comfort) / 32 (dense); radius 8; primary = teal fill; secondary = 1-px control border; one primary per region | Native `<button>`; Enter/Space; visible focus ring; `aria-busy` while pending; icon-only buttons have an `aria-label` | Inline spinner, label kept, width locked | Toast + stays enabled | Full-width in forms below `sm` |
+| **Button** (primary / secondary / tertiary / danger / icon) | Actions | Height 40 (comfort) / 32 (dense); radius 8; primary = violet fill; secondary = 1-px control border; one primary per region | Native `<button>`; Enter/Space; visible focus ring; `aria-busy` while pending; icon-only buttons have an `aria-label` | Inline spinner, label kept, width locked | Toast + stays enabled | Full-width in forms below `sm` |
 | **Text input / textarea** | Data entry | Persistent label above; 1-px `--color-border-control`; radius 8; helper text below | `<label for>`; `aria-describedby` → helper + error; no placeholder-as-label; paste allowed | — | Red border **+ icon + message** "⚠ Target date is required"; `aria-invalid` | Full width |
 | **Select / combobox** | Choose from lists (course, BU, role) | Same as input; chevron icon | CDK listbox; type-ahead; Esc closes; `aria-expanded`, `aria-activedescendant` | "Loading options…" row | "Couldn't load options. Retry" | Native `<select>` on touch for short lists |
 | **Search field** | Global and table search | Leading magnifier, clear button | `role="search"` landmark; `/` shortcut focuses it (announced in help); debounced 300 ms; results announced via a live region ("12 results") | Skeleton list | Inline message | Collapses to an icon in the app bar below `md` |
@@ -275,7 +276,7 @@ Base: **Angular CDK** (a11y `FocusTrap`, `LiveAnnouncer`, `FocusMonitor`, overla
 | **KPI tile** | One headline number | Label (caption), value (display, tabular), unit, numerator/denominator line "1,031 / 1,244 employees", status icon when meaningful, "N/A" state | Whole tile → drill-down link with a descriptive name ("Employee compliance rate 82.88 %, view breakdown") | Skeleton block | "Unavailable" + reason | 2 per row on tablet, 1 on mobile |
 | **Data table / grid** | Lists (employees, courses, requests, audit) | Header `--color-surface-subtle`; 48-px rows (40 dense); zebra off; numbers right-aligned; sticky header; selected row = primary-soft + left bar | Semantic `<table>` (cdk-table), `<caption>` (visually hidden if needed), `scope="col"`; sortable headers are buttons with `aria-sort`; server-side pagination, sorting and filtering; row actions in a menu button | Skeleton rows, `aria-busy="true"` | Error row with retry; never an empty table without a reason | Below `md`, rows become stacked "label: value" cards; no horizontal scroll for core columns |
 | **Status badge** | Compliance / workflow state | Pill, soft background + strong text + icon; text never coloured on coloured fill below 4.5:1 | Not interactive; the tooltip gives the rule explanation via a separate info button | — | — | — |
-| **Tabs** | Switch views within a page | Underline indicator 2 px teal | Roving tabindex; arrows move, Home/End; `role="tablist"` | Content skeleton | — | Scrollable tab list with edge fade |
+| **Tabs** | Switch views within a page | Underline indicator 2 px violet | Roving tabindex; arrows move, Home/End; `role="tablist"` | Content skeleton | — | Scrollable tab list with edge fade |
 | **Modal dialog** | Confirmations, short forms | Radius 12, shadow-3, max-width 560 | CDK FocusTrap; focus to the first field or heading; Esc closes (unless destructive and dirty); return focus to the trigger; `aria-modal`, labelled by the title | Button busy state | Inline summary at the top | Full-screen sheet below `sm` |
 | **Drawer** | Details side panel, AI assistant | Right-side 480 px; header + scroll body + sticky footer | Same focus rules as the modal; non-modal variant for the AI panel (focus not trapped, Esc closes) | Skeleton | Inline | Full-screen below `md` |
 | **Tooltip** | Supplementary hints only | Dark ink surface, 12–14 px | Shown on hover **and** focus; dismissable with Esc; hoverable; never holds essential info (WCAG 1.4.13) | — | — | Tap-to-toggle info button on touch |
@@ -283,7 +284,7 @@ Base: **Angular CDK** (a11y `FocusTrap`, `LiveAnnouncer`, `FocusMonitor`, overla
 | **Alert / banner** | Page-level messages (data coverage, session expiry, read-only) | Soft status background, icon, title, text, action | Static; `role="alert"` only for urgent messages | — | — | Full width |
 | **Pagination** | Large lists | "1–50 of 1,246", page size, prev/next, page jump | Buttons with labels "Next page"; `aria-current="page"` | Disabled while loading | — | Prev/next only on mobile |
 | **Breadcrumbs** | Location in deep views (Company › BU › Employee) | Caption size, chevron separators | `<nav aria-label="Breadcrumb">`, last item `aria-current="page"` | — | — | Collapse middle items |
-| **Navigation (sidebar)** | Role-based primary nav | Navy chrome, white labels, teal left-bar on the active item, icons 20 px | `<nav aria-label="Main">`; links (not buttons); collapsible groups are disclosure buttons; skip link targets `<main>` | — | — | Collapsed rail at `md`; off-canvas drawer below `md` |
+| **Navigation (sidebar)** | Role-based primary nav | White chrome, navy labels, violet active state, icons 20 px | `<nav aria-label="Main">`; links (not buttons); collapsible groups are disclosure buttons; skip link targets `<main>` | — | — | Collapsed rail at `md`; off-canvas drawer below `md` |
 | **Charts** | See §10 | — | — | Skeleton + `aria-busy` | "Unavailable" panel | Table view below `sm` by default |
 | **Empty state** | Nothing to show | Icon, one sentence explaining why, one next action | Heading + action button | — | — | — |
 | **Skeleton / loading** | Perceived performance | Shimmer **disabled** under reduced-motion (static grey blocks) | `aria-busy` on the region; a polite live message after 2 s ("Still loading compliance…") | — | — | — |

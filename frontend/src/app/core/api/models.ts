@@ -2,6 +2,12 @@
 
 export type Role = 'EMPLOYEE' | 'MANAGER' | 'TRAINING' | 'FINANCE';
 export type ComplianceState = 'COMPLIANT' | 'AT_RISK' | 'NON_COMPLIANT' | 'UNRESOLVED' | 'NOT_APPLICABLE' | 'INACTIVE';
+export type AssistantPageContext =
+  | 'GENERAL'
+  | 'TEAM_DASHBOARD'
+  | 'APPROVALS'
+  | 'LEARNING_PATHS'
+  | 'KPI_DASHBOARD';
 
 export interface Rate {
   numerator: number;
@@ -174,6 +180,14 @@ export interface Decision {
   actor: string;
 }
 
+export interface RequestLearningEvidence {
+  activityRecords: number;
+  completedActivities: number;
+  observedHours: number | null;
+  recordsMissingHours: number;
+  latestActivityDate: string | null;
+}
+
 export interface TrainingRequest {
   id: string;
   employeeId: number;
@@ -194,6 +208,7 @@ export interface TrainingRequest {
   paid: boolean;
   implemented: boolean;
   seededState: string | null;
+  learningEvidence: RequestLearningEvidence | null;
 }
 
 export interface Profile {

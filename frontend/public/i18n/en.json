@@ -62,7 +62,8 @@
   "login": {
     "title": "Sign in", "intro": "Demo sessions — no password required.",
     "expired": "Session expired — please sign in again.",
-    "demoTitle": "Quick access", "demoNote": "Pick a role to explore the platform.",
+    "demoTitle": "Quick access", "demoNote": "Click a profile to sign in as that role.",
+    "demoOffline": "The backend is unavailable. Profiles are shown, but signing in still requires the backend.",
     "roleDesc": {
       "EMPLOYEE": "View obligations, enrol, register certifications.",
       "MANAGER": "Review your team, remind, recommend.",
@@ -77,6 +78,7 @@
     "goHome": "Go to home",
     "error.forbidden": "Access denied.",
     "error.network": "Network error — check your connection.",
+    "error.backend_unavailable": "The learning hub backend is unavailable. Start the backend and database, then try again.",
     "error.unexpected": "Something went wrong.",
     "error.not_found": "Not found.",
     "error.conflict": "Conflict — the item was modified. Refresh and try again.",
@@ -119,14 +121,14 @@
     "platformsNote": "Platform access is derived from learning data and entitlement fixtures.",
     "associated": "Associated ({{rows}} rows)", "notAssociated": "Not associated",
     "unknown": "Unknown",
-    "historyNote": "{{count}} learning activities on record.",
-    "nextDeadline": "Next deadline"
+    "historyNote": "{{count}} learning activities on record."
   },
   "team": {
-    "title": "My team", "subtitle": "Compliance status of your direct reports.",
+    "title": "Team dashboard", "subtitle": "Compliance status of your direct reports.",
     "active": "Active", "compositionCaption": "Status of {{total}} team members",
     "members": "Team members", "atRisk": "At risk", "overdue": "Overdue",
-    "remind": "Remind", "reminded": "Reminder sent to {{name}} ({{count}} pending)."
+    "remind": "Remind", "reminded": "Reminder sent to {{name}} ({{count}} pending).",
+    "kpis": "Detailed team KPIs"
   },
   "company": {
     "title": "Company", "subtitle": "Organisation-wide compliance overview.",
@@ -168,6 +170,13 @@
     "justification": "Justification", "sequenceNote": "Approval order: Manager → Training → Finance (paid only).",
     "approve": "Approve", "reject": "Reject", "paid": "Paid",
     "implemented": "Implemented",
+    "learningEvidenceTitle": "Learning history review",
+    "learningEvidenceNotice": "Evidence only. No approval recommendation is configured; use the existing approval workflow.",
+    "learningEvidenceRecords": "Recorded learning activities: {{count}}.",
+    "learningEvidenceCompleted": "Completed activity records: {{count}}.",
+    "learningEvidenceHours": "Observed hours: {{hours}}.",
+    "learningEvidenceMissingHours": "Activity records without hours: {{count}}.",
+    "learningEvidenceLatest": "Latest recorded activity date: {{date}}.",
     "waitingFor": "Waiting for {{role}}",
     "decision": { "APPROVED": "Approved", "REJECTED": "Rejected" }
   },
@@ -269,17 +278,21 @@
     "insights": "AI insights", "insightsNote": "Ask the copilot about these KPIs."
   },
   "assistant": {
-    "title": "Learning copilot", "subtitle": "Ask questions about compliance, training and your data.",
+    "title": "Klx_agent", "subtitle": "Ask about compliance, training and your authorized learning data.",
+    "agentDescription": "Role-aware help for learning, deadlines and compliance.",
+    "openAgent": "Open Klx_agent assistant", "closeAgent": "Close Klx_agent",
+    "openCourseLink": "Open course link in a new tab: {{url}}",
     "disclaimer": "Answers are based on current data. AI-generated answers are clearly labelled and verified against the facts.",
     "conversation": "Conversation", "you": "You",
     "question": "Your question", "hint": "Max 1 000 characters. Enter to send, Shift+Enter for a new line.",
     "ask": "Ask", "thinking": "Thinking…", "answerReady": "Answer ready.",
     "suggestions": "Suggested questions",
     "refused": "Refused", "aiGenerated": "AI-generated", "ruleBased": "Rule-based",
-    "scope": { "SELF": "Own data", "TEAM": "Team", "COMPANY": "Company" },
+    "scope": { "SELF": "Own data", "TEAM": "Team", "DIRECT_REPORTS": "Direct reports", "COMPANY": "Company" },
     "injectionFlag": "⚠ Unusual input detected — the answer uses only verified data.",
     "aiFallback": "The AI rephrasing was not used", "noAiConfigured": "No AI model configured — using rule-based answers.",
     "verifiedFigures": "Verified figures ({{count}})", "fact": "Fact", "value": "Value",
-    "kpiQuestion": "What are the key insights from these KPIs?"
+    "kpiQuestion": "What are the key insights from these KPIs?",
+    "roadmapQuestion": "Build a roadmap for my certification goal"
   }
 }

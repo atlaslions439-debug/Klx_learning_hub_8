@@ -88,6 +88,36 @@
   <footer class="app-footer">
     <span>{{ 'shell.footer' | transloco }}</span>
   </footer>
+
+  @if (auth.isAuthenticated() && auth.role() !== 'FINANCE') {
+    <button type="button" class="agent-launcher" (click)="openAssistant()"
+            [attr.aria-label]="'assistant.openAgent' | transloco"
+            [attr.aria-expanded]="assistantOpen()" aria-haspopup="dialog" aria-controls="klx-agent-dialog">
+      <svg class="agent-launcher__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="4" y="7" width="16" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M12 3v4M8 12h.01M16 12h.01M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <span>Klx_agent</span>
+    </button>
+
+    <dialog #assistantDialog id="klx-agent-dialog" class="agent-dialog"
+            aria-labelledby="klx-agent-title" aria-describedby="klx-agent-description"
+            (close)="onAssistantClose()">
+      <header class="agent-dialog__header">
+        <div>
+          <h2 id="klx-agent-title">Klx_agent</h2>
+          <p id="klx-agent-description">{{ 'assistant.agentDescription' | transloco }}</p>
+        </div>
+        <button type="button" class="btn btn--tertiary btn--small" autofocus
+                [attr.aria-label]="'assistant.closeAgent' | transloco" (click)="closeAssistant()">
+          {{ 'assistant.closeAgent' | transloco }}
+        </button>
+      </header>
+      @if (assistantOpen()) {
+        <klx-assistant-panel [pageContext]="pageContext()" [compact]="true" />
+      }
+    </dialog>
+  }
 </div>
 
 <div class="toasts" aria-live="polite">
