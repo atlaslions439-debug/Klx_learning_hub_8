@@ -80,6 +80,8 @@
     "error.forbidden": "Accès refusé.",
     "error.network": "Erreur réseau — vérifiez votre connexion.",
     "error.backend_unavailable": "Le serveur de la plateforme est indisponible. Démarrez le serveur et la base de données, puis réessayez.",
+    "assistant.conversationLimit": "La limite de 50 conversations est atteinte. Supprimez une conversation pour en créer une autre.",
+    "assistant.questionLimit": "Cette conversation a atteint 50 questions. Commencez une nouvelle conversation.",
     "error.unexpected": "Une erreur est survenue.",
     "error.not_found": "Introuvable.",
     "error.conflict": "Conflit — l'élément a été modifié. Actualisez et réessayez.",
@@ -285,6 +287,13 @@
     "openCourseLink": "Ouvrir le lien du cours dans un nouvel onglet : {{url}}",
     "disclaimer": "Les réponses sont basées sur les données actuelles. Les réponses générées par l'IA sont clairement identifiées et vérifiées.",
     "conversation": "Conversation", "you": "Vous",
+    "history": {
+      "label": "Conversations", "new": "Nouvelle discussion", "delete": "Supprimer",
+      "item": "Conversation {{number}}", "confirmDelete": "Supprimer cette conversation ?",
+      "retention": "Les questions sont conservées 90 jours après la création. Les réponses rouvertes utilisent les données et droits actuels. Limite : 50 conversations et 50 questions par conversation.",
+      "loading": "Chargement de la conversation…", "welcome": "Comment puis-je vous aider ?",
+      "welcomeHint": "Posez une question sur votre formation, vos échéances ou votre conformité."
+    },
     "question": "Votre question", "hint": "Max 1 000 caractères. Entrée pour envoyer, Maj+Entrée pour un saut de ligne.",
     "voice": {
       "privacy": "La dictée utilise le service vocal du navigateur, qui peut transmettre l'audio à son fournisseur. Vérifiez le texte avant l'envoi. La lecture peut être entendue par les personnes à proximité.",

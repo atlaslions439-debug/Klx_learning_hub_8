@@ -95,6 +95,19 @@ Dictation may send microphone audio to the browser's speech provider; users expl
 review the editable transcript, stop dictation, and send the message themselves. Browser permission
 and a supported browser are required. Playback can be heard by people nearby.
 
+Conversations are stored per signed-in employee and selected role. Only questions are persisted;
+reopening a conversation recalculates answers against current permissions and data, so answers can
+change. Users can delete conversations; they expire 90 days after creation and are purged hourly
+while the backend is running. Each role can keep up to 50 conversations of 50 questions each.
+The conversation interface does not send its questions or app data to an online model provider:
+it uses deterministic answers, optionally rephrased by local Ollama. It does not provide general chat
+or use previous turns as conversational context.
+
+The database integration test `AssistantConversationJdbcIT` runs only when
+`ASSISTANT_TEST_DATABASE_URL` and `ASSISTANT_TEST_DATABASE_PASSWORD` point to an isolated disposable
+local PostgreSQL database named `assistant_history_test`, with a `hub_test` owner and `currentSchema=hub`.
+It runs migrations and deletes test data; never point it at a shared or production database.
+
 ## Repository layout
 
 ```

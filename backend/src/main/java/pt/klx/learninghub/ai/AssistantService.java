@@ -125,6 +125,18 @@ public class AssistantService {
     }
 
     public Answer ask(CurrentUser u, String question, String language, String pageContext) {
+        return ask(u, question, language, pageContext, true);
+    }
+
+    Answer refresh(CurrentUser u, String question, String language, String pageContext) {
+        return ask(u, question, language, pageContext, false);
+    }
+
+    Answer askPrivate(CurrentUser u, String question, String language, String pageContext) {
+        return ask(u, question, language, pageContext, phraser.localOnly());
+    }
+
+    private Answer ask(CurrentUser u, String question, String language, String pageContext, boolean useAi) {
         u.require(AppRole.EMPLOYEE, AppRole.MANAGER, AppRole.TRAINING);
         String lang = Templates.lang(language);
         String q = normalize(question);
@@ -163,8 +175,9 @@ public class AssistantService {
         String source = "RULES";
         String finalText = text;
         AiPhraser.Outcome ai = new AiPhraser.Outcome(java.util.Optional.empty(), false,
-            phraser.enabled() ? null : "AI provider not configured", null);
-        if (!refused && !injection && intent != Intent.UNSUPPORTED && phraser.enabled()) {
+            !phraser.enabled() ? "AI provider not configured"
+                : !useAi ? "AI not used for this conversation" : null, null);
+        if (useAi && !refused && !injection && intent != Intent.UNSUPPORTED && phraser.enabled()) {
             ai = phraser.phrase(lang, question, context, text, json.writeValueAsString(facts));
             if (ai.text().isPresent()) {
                 finalText = ai.text().get();

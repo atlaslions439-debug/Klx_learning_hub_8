@@ -69,6 +69,10 @@ public class AiPhraser {
         return "ollama".equals(provider) || client != null;
     }
 
+    boolean localOnly() {
+        return "ollama".equals(provider);
+    }
+
     public Outcome phrase(String language, String question, String ruleAnswer, String factsJson) {
         return phrase(language, question, "GENERAL", ruleAnswer, factsJson);
     }

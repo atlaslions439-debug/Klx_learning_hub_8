@@ -49,6 +49,7 @@ describe('assistantAnswerSegments', () => {
   describe('assistant voice controls', () => {
     const get = vi.fn();
     const post = vi.fn();
+    const remove = vi.fn();
     const speak = vi.fn();
     const cancel = vi.fn();
 
@@ -57,14 +58,17 @@ describe('assistantAnswerSegments', () => {
       Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak, cancel } });
       Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: FakeUtterance });
       get.mockResolvedValue([]);
-      post.mockResolvedValue({
+      const answer = {
         text: 'Verified response', source: 'RULES', facts: [], suggestions: [], scope: 'SELF',
         referenceDate: '2026-01-01', refused: false, injectionDetected: false,
         aiConfigured: true, aiRejectedReason: null, intent: 'TEST',
-      });
+      };
+      post.mockImplementation((path: string) => Promise.resolve(path === '/assistant/conversations'
+        ? { id: 'conversation-1', createdAt: '2026-01-01T00:00:00Z' } : answer));
+      remove.mockResolvedValue(undefined);
       await TestBed.configureTestingModule({ imports: [AssistantPanel] })
         .overrideComponent(AssistantPanel, { set: { imports: [ReactiveFormsModule, TestTranslocoPipe, DayPipe, JsonPipe] } })
-        .overrideProvider(ApiService, { useValue: { get, post } })
+        .overrideProvider(ApiService, { useValue: { get, post, delete: remove } })
         .overrideProvider(LanguageService, { useValue: { language: signal('fr') } })
         .overrideProvider(TranslocoService, { useValue: { translate: (key: string) => key } })
         .overrideProvider(LiveAnnouncer, { useValue: { announce: vi.fn().mockResolvedValue(undefined) } })
@@ -109,6 +113,30 @@ describe('assistantAnswerSegments', () => {
       fixture.destroy();
     });
 
+    it('keeps the stopped transcript editable until the user sends it', async () => {
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      FakeRecognition.current.onresult?.(Object.assign(new Event('result'), {
+        resultIndex: 0, results: [{ isFinal: false, 0: { transcript: 'Review my learning' } }],
+      }));
+      root.querySelector<HTMLButtonElement>('.voice-controls button')?.click();
+      await fixture.whenStable();
+      const text = root.querySelector<HTMLTextAreaElement>('textarea');
+      expect(text?.value).toBe('Review my learning');
+      expect(post).not.toHaveBeenCalled();
+      expect(root.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+      if (!text) throw new Error('Expected message input');
+      text.value = 'Review my learning plan';
+      text.dispatchEvent(new Event('input'));
+      root.querySelector<HTMLFormElement>('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+      await fixture.whenStable();
+      expect(post).toHaveBeenCalledWith('/assistant/conversations/conversation-1/questions',
+        expect.objectContaining({ question: 'Review my learning plan' }));
+      fixture.destroy();
+    });
+
     it('shows a typing fallback when speech recognition is unavailable', async () => {
       Reflect.deleteProperty(window, 'SpeechRecognition');
       Reflect.deleteProperty(window, 'webkitSpeechRecognition');
@@ -121,14 +149,56 @@ describe('assistantAnswerSegments', () => {
     });
 
     it('offers suggested questions in the compact assistant panel', async () => {
-      get.mockResolvedValue(['Show my next deadline']);
+      get.mockImplementation((path: string) => Promise.resolve(path === '/assistant/suggestions'
+        ? ['Show my next deadline'] : []));
       const fixture = TestBed.createComponent(AssistantPanel);
       fixture.componentRef.setInput('compact', true);
       await fixture.whenStable();
       const root: HTMLElement = fixture.nativeElement;
       root.querySelector<HTMLButtonElement>('.suggestions button')?.click();
       await fixture.whenStable();
-      expect(post).toHaveBeenCalledWith('/assistant/ask', expect.objectContaining({ question: 'Show my next deadline' }));
+      expect(post).toHaveBeenCalledWith('/assistant/conversations/conversation-1/questions',
+        expect.objectContaining({ question: 'Show my next deadline' }));
+      fixture.destroy();
+    });
+
+    it('switches between persistent conversations without mixing their messages', async () => {
+      const answer = {
+        text: 'Current answer', source: 'RULES', facts: [], suggestions: [], scope: 'SELF',
+        referenceDate: '2026-01-01', refused: false, injectionDetected: false,
+        aiConfigured: false, aiRejectedReason: null, intent: 'TEST',
+      };
+      get.mockImplementation((path: string) => Promise.resolve(
+        path === '/assistant/conversations' ? [
+          { id: 'first', createdAt: '2026-01-01T00:00:00Z' },
+          { id: 'second', createdAt: '2026-01-02T00:00:00Z' },
+        ] : path === '/assistant/conversations/first' ? [{ question: 'First question', answer }]
+          : path === '/assistant/conversations/second' ? [{ question: 'Second question', answer }] : []));
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      const select = root.querySelector<HTMLSelectElement>('.history select')!;
+      select.value = 'first';
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(root.textContent).toContain('First question');
+      select.value = 'second';
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(root.textContent).toContain('Second question');
+      expect(root.textContent).not.toContain('First question');
+      fixture.destroy();
+    });
+
+    it('preserves the message for editing when saving fails', async () => {
+      post.mockRejectedValue(new Error('offline'));
+      const fixture = TestBed.createComponent(AssistantPanel);
+      await fixture.whenStable();
+      await fixture.componentInstance.ask('My question');
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      expect(root.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('My question');
+      expect(root.querySelector('[role="alert"]')).not.toBeNull();
       fixture.destroy();
     });
 

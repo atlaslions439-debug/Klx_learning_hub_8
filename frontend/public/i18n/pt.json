@@ -80,6 +80,8 @@
     "error.forbidden": "Acesso negado.",
     "error.network": "Erro de rede — verifique a sua ligação.",
     "error.backend_unavailable": "O servidor da plataforma está indisponível. Inicie o servidor e a base de dados e tente novamente.",
+    "assistant.conversationLimit": "Atingiu o limite de 50 conversas. Elimine uma conversa para criar outra.",
+    "assistant.questionLimit": "Esta conversa atingiu 50 perguntas. Inicie uma nova conversa.",
     "error.unexpected": "Ocorreu um erro.",
     "error.not_found": "Não encontrado.",
     "error.conflict": "Conflito — o item foi modificado. Atualize e tente novamente.",
@@ -285,6 +287,13 @@
     "openCourseLink": "Abrir ligação do curso num novo separador: {{url}}",
     "disclaimer": "As respostas baseiam-se nos dados atuais. As respostas geradas por IA são claramente identificadas e verificadas.",
     "conversation": "Conversa", "you": "Você",
+    "history": {
+      "label": "Conversas", "new": "Nova conversa", "delete": "Eliminar",
+      "item": "Conversa {{number}}", "confirmDelete": "Eliminar esta conversa?",
+      "retention": "As perguntas são guardadas durante 90 dias após a criação. As respostas reabertas usam os dados e permissões atuais. Limite: 50 conversas e 50 perguntas por conversa.",
+      "loading": "A carregar conversa…", "welcome": "Como posso ajudar?",
+      "welcomeHint": "Pergunte sobre a sua formação, prazos ou conformidade."
+    },
     "question": "A sua pergunta", "hint": "Máx 1 000 caracteres. Enter para enviar, Shift+Enter para nova linha.",
     "voice": {
       "privacy": "O ditado utiliza o serviço de voz do navegador, que pode enviar áudio ao seu fornecedor. Reveja o texto antes de enviar. A reprodução pode ser ouvida por outras pessoas próximas.",

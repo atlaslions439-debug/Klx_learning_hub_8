@@ -5,11 +5,18 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import pt.klx.learninghub.shared.security.CurrentUser;
@@ -25,9 +32,11 @@ public class AssistantController {
     }
 
     private final AssistantService assistant;
+    private final AssistantConversationService conversations;
 
-    public AssistantController(AssistantService assistant) {
+    public AssistantController(AssistantService assistant, AssistantConversationService conversations) {
         this.assistant = assistant;
+        this.conversations = conversations;
     }
 
     /** The role's supported questions in the requested language; no data is read. */
@@ -42,5 +51,32 @@ public class AssistantController {
     @PostMapping("/ask")
     public AssistantService.Answer ask(@Valid @RequestBody Question q) {
         return assistant.ask(CurrentUser.get(), q.question(), q.language(), q.pageContext());
+    }
+
+    @GetMapping("/conversations")
+    public List<AssistantConversationService.Conversation> conversations() {
+        return conversations.list(CurrentUser.get());
+    }
+
+    @PostMapping("/conversations")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AssistantConversationService.Conversation createConversation() {
+        return conversations.create(CurrentUser.get());
+    }
+
+    @GetMapping("/conversations/{id}")
+    public List<AssistantConversationService.Turn> conversation(@PathVariable UUID id) {
+        return conversations.read(CurrentUser.get(), id);
+    }
+
+    @PostMapping("/conversations/{id}/questions")
+    public AssistantService.Answer askInConversation(@PathVariable UUID id, @Valid @RequestBody Question q) {
+        return conversations.ask(CurrentUser.get(), id, q);
+    }
+
+    @DeleteMapping("/conversations/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteConversation(@PathVariable UUID id) {
+        conversations.delete(CurrentUser.get(), id);
     }
 }

@@ -29,6 +29,10 @@ export class ApiService {
     return firstValueFrom(this.http.put<T>(API_BASE + path, body));
   }
 
+  delete<T>(path: string): Promise<T> {
+    return firstValueFrom(this.http.delete<T>(API_BASE + path));
+  }
+
   upload<T>(path: string, file: File): Promise<T> {
     const form = new FormData();
     form.append('file', file, file.name);
